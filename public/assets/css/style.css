@@ -1,0 +1,21 @@
+
+/* Custom CSS - Device Manager */
+
+.table th,
+.table td {
+    vertical-align: middle;
+}
+
+.card {
+    margin-bottom: 1rem;
+}
+
+.small-box {
+    border-radius: 0.5rem;
+}
+
+.user-menu .user-image {
+    width: 28px;
+    height: 28px;
+    object-fit: cover;
+}
