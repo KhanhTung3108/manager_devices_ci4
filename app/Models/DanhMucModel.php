@@ -30,17 +30,22 @@ class DanhMucModel extends Model
 
     // Validation
     protected $validationRules      = [
-        'TenDanhMuc' => 'required|min_length[2]|max_length[100]|is_unique[danhmuc.TenDanhMuc]',
+        'TenDanhMuc' => [
+            'label' => 'Tên danh mục',
+            'rules' => 'required|min_length[2]|max_length[100]|is_unique[danhmuc.TenDanhMuc,MaDanhMuc,{MaDanhMuc}]',
+        ],
     ];
     protected $validationMessages = [
         'TenDanhMuc' => [
             'required'   => 'Vui lòng nhập tên danh mục.',
             'min_length' => 'Tên danh mục phải có ít nhất 2 ký tự.',
             'max_length' => 'Tên danh mục không được vượt quá 100 ký tự.',
+            'is_unique'  => 'Tên danh mục đã tồn tại.',
         ],
     ];
-    // protected $skipValidation       = false;
-    // protected $cleanValidationRules = true;
+
+    protected $skipValidation       = false;
+    protected $cleanValidationRules = true;
 
     // // Callbacks
     // protected $allowCallbacks = true;
