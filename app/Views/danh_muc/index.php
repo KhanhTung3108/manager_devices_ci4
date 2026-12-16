@@ -1,5 +1,17 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var array $thietBi
+ * @var array $danhmuc
+ * @var array $nhaCungCap
+ * @var array $filters
+ * @var \CodeIgniter\Pager\Pager $pager
+ * @var array $device
+ */
 
+use Config\Pager;
+
+?>
 <?= $this->section('content') ?>
 
 <!-- Tiêu đề trang -->
@@ -38,7 +50,6 @@
           <thead>
             <tr>
               <th>STT</th>
-              <th>Mã danh mục</th>
               <th>Tên danh mục</th>
               <th>Mô tả</th>
               <th>Thời gian tạo</th>
@@ -52,11 +63,6 @@
               <?php foreach ($danhmuc as $index => $item): ?>
                 <tr>
                   <td><?= $index + 1 ?></td>
-
-                  <td>
-                    <?= esc($item['MaDanhMuc']) ?>
-                  </td>
-
                   <td>
                     <?= esc($item['TenDanhMuc']) ?>
                   </td>
@@ -116,6 +122,9 @@
             <?php endif ?>
           </tbody>
         </table>
+        <?php if ($pager->getPageCount() >= 1): ?>
+          <?= $pager->only(['page'])->setPath('danh-muc')->links('default', 'bootstrap_custom') ?>
+        <?php endif; ?>
       </div>
     </div>
   </div>
@@ -139,21 +148,7 @@
       </div>
 
       <div class="modal-body">
-        <form id="createCategoryForm">
-
-          <div class="mb-3">
-            <label class="form-label">Tên danh mục</label>
-            <input type="text" class="form-control"
-              placeholder="Nhập tên danh mục">
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Mô tả</label>
-            <textarea class="form-control" rows="3"
-              placeholder="Nhập mô tả danh mục"></textarea>
-          </div>
-
-        </form>
+        <?= $this->include('danh_muc/modals/create') ?>
       </div>
 
       <div class="modal-footer">

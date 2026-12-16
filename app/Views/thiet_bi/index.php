@@ -91,8 +91,6 @@ use Config\Pager;
                     <option value="">Tất cả trạng thái</option>
                     <option value="co_san" <?= $filters['status'] === 'co_san' ? 'selected' : '' ?>>Có sẵn</option>
                     <option value="bao_tri" <?= $filters['status'] === 'bao_tri' ? 'selected' : '' ?>>Bảo trì</option>
-                    <option value="hong" <?= $filters['status'] === 'hong' ? 'selected' : '' ?>>Hỏng</option>
-                    <option value="da_thanh_ly" <?= $filters['status'] === 'da_thanh_ly' ? 'selected' : '' ?>>Đã thanh lý</option>
                   </select>
                 </div>
 
@@ -176,8 +174,6 @@ use Config\Pager;
                     $trangThai = [
                       'co_san'       => ['Có sẵn', 'success'],
                       'bao_tri'      => ['Bảo trì', 'warning'],
-                      'hong'         => ['Hỏng', 'danger'],
-                      'da_thanh_ly'  => ['Đã thanh lý', 'secondary'],
                     ];
 
                     $status = $trangThai[$tb['TrangThai']] ?? ['Không xác định', 'secondary']; ?>
@@ -232,7 +228,7 @@ use Config\Pager;
 
         <!-- Phân trang -->
         <?php if ($pager->getPageCount() > 1): ?>
-          <?= $pager->only(['page'])->setPath('thiet-bi')->links('default', 'bootstrap_custom') ?>
+          <?= $pager->setPath('thiet-bi')->links('default', 'bootstrap_custom') ?>
         <?php endif; ?>
         <!-- Modal thêm thiết bị -->
         <div class="modal fade" id="createDeviceModal" tabindex="-1"

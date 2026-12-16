@@ -8,11 +8,6 @@
 
 $errors = session()->getFlashdata('errors') ?? [];
 
-$trangThai = [
-  'co_san' => 'Có sẵn',
-  'hong' => 'Hỏng',
-  'da_thanh_ly' => 'Đã thanh lý',
-];
 ?>
 
 <form action="<?= base_url('thiet-bi/store') ?>"
@@ -188,33 +183,7 @@ $trangThai = [
           <?php endif; ?>
         </div>
 
-        <!-- Trạng thái -->
-        <div class="col-md-6">
-          <label for="TrangThai" class="form-label">
-            Trạng Thái <span class="text-danger">*</span>
-          </label>
-
-          <select
-            class="form-select <?= isset($errors['TrangThai']) ? 'is-invalid' : '' ?>"
-            id="TrangThai"
-            name="TrangThai">
-
-            <?php foreach ($trangThai as $key => $value): ?>
-              <option value="<?= esc($key) ?>"
-                <?= (old('TrangThai') ?? 'co_san') === $key ? 'selected' : '' ?>>
-                <?= esc($value) ?>
-              </option>
-            <?php endforeach; ?>
-
-          </select>
-
-          <?php if (isset($errors['TrangThai'])): ?>
-            <div class="invalid-feedback">
-              <?= esc($errors['TrangThai']) ?>
-            </div>
-          <?php endif; ?>
-        </div>
-
+  
         <!-- Mô tả -->
         <div class="col-md-12">
           <label for="MoTa" class="form-label">

@@ -1,5 +1,4 @@
 <?php
-
 /**
  * @var array $deviceEdit
  * @var array $danhMuc
@@ -10,21 +9,12 @@
   <?php
   $errors = session()->getFlashdata('errors') ?? [];
 
-  $trangThai = [
-    'co_san' => 'Có sẵn',
-    'hong' => 'Hỏng',
-    'da_thanh_ly' => 'Đã thanh lý',
-  ];
-
   // Ưu tiên dữ liệu người dùng vừa nhập, nếu không có thì lấy dữ liệu thiết bị
   $getValue = function ($field) use ($deviceEdit) {
     return old($field, $deviceEdit[$field] ?? '');
   };
 
-  // Kiểm tra thiết bị đang bảo trì
-  $isMaintenance = $getValue('TrangThai') === 'bao_tri';
-  ?>
-
+?>
   <form action="<?= base_url('thiet-bi/update/' . $deviceEdit['MaTB']) ?>"
     method="POST"
     id="editDeviceForm">
@@ -200,42 +190,7 @@
             <?php endif; ?>
           </div>
 
-          <!-- Trạng thái -->
-          <div class="col-md-6">
-            <label for="editTrangThai" class="form-label">
-              Trạng Thái <span class="text-danger">*</span>
-            </label>
-
-            <select
-              class="form-select <?= isset($errors['TrangThai']) ? 'is-invalid' : '' ?>"
-              id="editTrangThai"
-              name="TrangThai"
-              <?= $isMaintenance ? 'disabled' : '' ?>>
-
-              <?php foreach ($trangThai as $key => $value): ?>
-                <option value="<?= esc($key) ?>"
-                  <?= $getValue('TrangThai') === $key ? 'selected' : '' ?>>
-                  <?= esc($value) ?>
-                </option>
-              <?php endforeach; ?>
-
-            </select>
-
-            <?php if ($isMaintenance): ?>
-              <input type="hidden" name="TrangThai" value="bao_tri">
-
-              <small class="text-muted">
-                Trạng thái này được quản lý thông qua phiếu bảo trì.
-              </small>
-            <?php endif; ?>
-
-            <?php if (isset($errors['TrangThai'])): ?>
-              <div class="invalid-feedback">
-                <?= esc($errors['TrangThai']) ?>
-              </div>
-            <?php endif; ?>
-          </div>
-
+      
           <!-- Mô tả -->
           <div class="col-md-12">
             <label for="editMoTa" class="form-label">

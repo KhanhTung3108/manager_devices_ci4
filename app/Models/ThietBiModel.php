@@ -11,9 +11,12 @@ class ThietBiModel extends Model
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
 
-    protected $useSoftDeletes   = true;
-    protected $protectFields    = true;
-    protected $allowedFields    = [
+    protected $useSoftDeletes = true;
+    protected $deletedField  = 'deleted_at';
+
+    protected $protectFields = true;
+
+    protected $allowedFields = [
         'MaDanhMuc',
         'MaNCC',
         'MaTaiSan',
@@ -26,127 +29,161 @@ class ThietBiModel extends Model
         'HanBaoHanh',
         'HinhAnh',
         'MoTa',
-        'TrangThai'
+        'TrangThai',
     ];
 
     protected bool $allowEmptyInserts = false;
     protected bool $updateOnlyChanged = true;
 
-    // protected array $casts = [];
-    // protected array $castHandlers = [];
-
-    // Dates
     protected $useTimestamps = false;
     protected $dateFormat    = 'datetime';
-    // protected $createdField  = 'created_at';
-    // protected $updatedField  = 'updated_at';
-    protected $deletedField  = 'deleted_at';
 
-    // Validation
-    protected $validationRules      = [
+
+    protected $validationRules = [
+
+        // Mã thiết bị tự tăng nên không cần nhập
+        'MaTB' => [
+            'label' => 'Mã thiết bị',
+            'rules' => 'permit_empty|is_natural_no_zero',
+        ],
+
+        // Danh mục
         'MaDanhMuc' => [
-            'label' => 'Danh mục',
-            'rules' => 'required|integer'
+            'label'  => 'Danh mục',
+            'rules'  => 'required|is_natural_no_zero|is_not_unique[danhmuc.MaDanhMuc]',
+            'errors' => [
+                'required'      => 'Vui lòng chọn danh mục.',
+                'is_natural_no_zero' => 'Danh mục không hợp lệ.',
+                'is_not_unique' => 'Danh mục không tồn tại.',
+            ],
         ],
 
+        // Mã tài sản
         'MaTaiSan' => [
-            'label' => 'Mã tài sản',
-            'rules' => 'required|max_length[50]|regex_match[/^TB[0-9]{4}$/]'
+            'label'  => 'Mã tài sản',
+            'rules'  => 'required|max_length[50]|regex_match[/^TB[0-9]{4}$/]|is_unique[thietbi.MaTaiSan]',
+            'errors' => [
+                'required'    => 'Vui lòng nhập mã tài sản.',
+                'max_length'  => 'Mã tài sản không được quá 50 ký tự.',
+                'regex_match' => 'Mã tài sản phải bắt đầu bằng TB, ví dụ TB0001.',
+                'is_unique'   => 'Mã tài sản đã tồn tại.',
+            ],
         ],
 
+        // Tên thiết bị
         'TenThietBi' => [
-            'label' => 'Tên thiết bị',
-            'rules' => 'required|min_length[2]|max_length[150]'
+            'label'  => 'Tên thiết bị',
+            'rules'  => 'required|min_length[2]|max_length[150]',
+            'errors' => [
+                'required'   => 'Vui lòng nhập tên thiết bị.',
+                'min_length' => 'Tên thiết bị phải có ít nhất 2 ký tự.',
+                'max_length' => 'Tên thiết bị không được quá 150 ký tự.',
+            ],
         ],
 
+        // Nhà cung cấp
         'MaNCC' => [
-            'label' => 'Nhà cung cấp',
-            'rules' => 'permit_empty|integer'
+            'label'  => 'Nhà cung cấp',
+            'rules'  => 'permit_empty|is_natural_no_zero|is_not_unique[nhacungcap.MaNCC]',
+            'errors' => [
+                'is_natural_no_zero' => 'Nhà cung cấp không hợp lệ.',
+                'is_not_unique'      => 'Nhà cung cấp không tồn tại.',
+            ],
         ],
 
+        // Thương hiệu
         'ThuongHieu' => [
             'label' => 'Thương hiệu',
-            'rules' => 'permit_empty|max_length[100]'
+            'rules' => 'permit_empty|max_length[100]',
         ],
 
+        // Model thiết bị
         'Model' => [
             'label' => 'Model',
-            'rules' => 'permit_empty|max_length[100]'
+            'rules' => 'permit_empty|max_length[100]',
         ],
 
+        // Số Serial
         'SoSerial' => [
-            'label' => 'Số Serial',
-            'rules' => 'permit_empty|max_length[100]'
+            'label'  => 'Số Serial',
+            'rules'  => 'permit_empty|max_length[100]|is_unique[thietbi.SoSerial]',
+            'errors' => [
+                'max_length' => 'Số Serial không được quá 100 ký tự.',
+                'is_unique'  => 'Số Serial đã tồn tại.',
+            ],
         ],
 
-        'GiaMua' => [
-            'label' => 'Giá mua',
-            'rules' => 'permit_empty|numeric|greater_than_equal_to[0]'
-        ],
-
-        'TrangThai' => [
-            'label' => 'Trạng thái',
-            'rules' => 'required|in_list[co_san,bao_tri,hong,da_thanh_ly]'
-        ],
+        // Ngày mua
         'NgayMua' => [
-            'label' => 'Ngày mua',
-            'rules' => 'permit_empty|valid_date[Y-m-d]'
+            'label'  => 'Ngày mua',
+            'rules'  => 'permit_empty|valid_date[Y-m-d]',
+            'errors' => [
+                'valid_date' => 'Ngày mua không đúng định dạng.',
+            ],
         ],
 
+        // Giá mua
+        'GiaMua' => [
+            'label'  => 'Giá mua',
+            'rules'  => 'permit_empty|numeric|greater_than_equal_to[0]',
+            'errors' => [
+                'numeric' => 'Giá mua phải là số.',
+                'greater_than_equal_to' => 'Giá mua không được âm.',
+            ],
+        ],
+
+        // Hạn bảo hành
         'HanBaoHanh' => [
-            'label' => 'Hạn bảo hành',
-            'rules' => 'permit_empty|valid_date[Y-m-d]'
+            'label'  => 'Hạn bảo hành',
+            'rules'  => 'permit_empty|valid_date[Y-m-d]',
+            'errors' => [
+                'valid_date' => 'Hạn bảo hành không đúng định dạng.',
+            ],
+        ],
+
+        // Trạng thái thiết bị
+        'TrangThai' => [
+            'label'  => 'Trạng thái',
+            'rules'  => 'required|in_list[co_san,bao_tri]',
+            'errors' => [
+                'required' => 'Vui lòng chọn trạng thái.',
+                'in_list'  => 'Trạng thái không hợp lệ.',
+            ],
         ],
     ];
-    protected $validationMessages   = [
-        'MaDanhMuc' => [
-            'required' => 'Vui lòng chọn danh mục.',
-            'integer' => 'Danh mục không hợp lệ.'
-        ],
 
-        'MaTaiSan' => [
-            'required' => 'Vui lòng nhập mã tài sản.',
-            'max_length' => 'Mã tài sản không được vượt quá 50 ký tự.',
-            'regex_match' => 'Mã tài sản phải có định dạng TB 0001 (TB + dấu cách + 4 chữ số).'
-        ],
+    protected $validationMessages = [];
 
-        'TenThietBi' => [
-            'required' => 'Vui lòng nhập tên thiết bị.',
-            'min_length' => 'Tên thiết bị phải có ít nhất 2 ký tự.',
-            'max_length' => 'Tên thiết bị không được vượt quá 150 ký tự.'
-        ],
+    protected $skipValidation = false;
 
-
-
-        'GiaMua' => [
-            'numeric' => 'Giá mua phải là số.',
-            'greater_than_equal_to' => 'Giá mua không được âm.'
-        ],
-
-        'TrangThai' => [
-            'required' => 'Vui lòng chọn trạng thái.',
-            'in_list' => 'Trạng thái không hợp lệ.'
-        ],
-        'NgayMua' => [
-            'valid_date' => 'Sai định dạng ngày.'
-        ],
-        'HanBaoHanh' => [
-            'valid_date' => 'Sai định dạng ngày.'
-        ]
-
-    ];
-
-    protected $skipValidation       = false;
     protected $cleanValidationRules = true;
 
-    // Callbacks
-    // protected $allowCallbacks = true;
-    // protected $beforeInsert   = [];
-    // protected $afterInsert    = [];
-    // protected $beforeUpdate   = [];
-    // protected $afterUpdate    = [];
-    // protected $beforeFind     = [];
-    // protected $afterFind      = [];
-    // protected $beforeDelete   = [];
-    // protected $afterDelete    = [];
+    public function setRulesForInsert(): self
+    {
+        $rules = $this->validationRules;
+
+        // Mã tài sản phải duy nhất
+        $rules['MaTaiSan']['rules'] = 'required|max_length[50]|regex_match[/^TB[0-9]{4}$/]|is_unique[thietbi.MaTaiSan]';
+
+        // Serial được phép bỏ trống nhưng nếu nhập phải duy nhất
+        $rules['SoSerial']['rules'] = 'permit_empty|max_length[100]|is_unique[thietbi.SoSerial]';
+
+        $this->setValidationRules($rules);
+
+        return $this;
+    }
+
+    public function setRulesForUpdate(int $id): self
+    {
+        $rules = $this->validationRules;
+
+        // Bỏ qua chính thiết bị đang cập nhật khi kiểm tra trùng
+        $rules['MaTaiSan']['rules'] = "required|max_length[50]|regex_match[/^TB[0-9]{4}$/]|is_unique[thietbi.MaTaiSan,MaTB,{$id}]";
+
+        $rules['SoSerial']['rules'] = "permit_empty|max_length[100]|is_unique[thietbi.SoSerial,MaTB,{$id}]";
+
+        $this->setValidationRules($rules);
+
+        return $this;
+    }
 }
