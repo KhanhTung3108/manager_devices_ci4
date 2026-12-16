@@ -9,3 +9,12 @@ $routes->get('/thiet-bi', 'ThietBiController::index');
 $routes->get('/nha-cung-cap', 'NhaCungCapController::index');
 $routes->get('/nhan-vien', 'NhanVienController::index');
 $routes->get('/bao-tri', 'BaoTriController::index');
+
+// Thêm thiết bị
+$routes->post('thiet-bi/store', 'ThietBiController::store');
+
+$routes->get('thiet-bi/detail/(:num)', 'ThietBiController::detail/$1');
+
+$routes->post('thiet-bi/edit', 'ThietBiController::edit');
+$routes->post('thiet-bi/update/(:num)', 'ThietBiController::update/$1');
+$routes->post('thiet-bi/delete/(:num)', 'ThietBiController::delete/$1');

@@ -1,0 +1,314 @@
+<?php
+
+/**
+ * @var array $danhMuc
+ * @var array $nhaCungCap
+ * @var array $errors
+ */
+
+$errors = session()->getFlashdata('errors') ?? [];
+
+$trangThai = [
+  'co_san' => 'Có sẵn',
+  'hong' => 'Hỏng',
+  'da_thanh_ly' => 'Đã thanh lý',
+];
+?>
+
+<form action="<?= base_url('thiet-bi/store') ?>"
+  method="POST"
+  id="createDeviceForm">
+
+  <?= csrf_field() ?>
+
+  <!-- THÔNG TIN THIẾT BỊ -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="card-title mb-0">Thông Tin Thiết Bị</h5>
+    </div>
+
+    <div class="card-body">
+      <div class="row g-3">
+
+        <!-- Mã tài sản -->
+        <div class="col-md-6">
+          <label for="MaTaiSan" class="form-label">
+            Mã Thiết Bị <span class="text-danger">*</span>
+          </label>
+
+          <input type="text"
+            class="form-control <?= isset($errors['MaTaiSan']) ? 'is-invalid' : '' ?>"
+            id="MaTaiSan"
+            name="MaTaiSan"
+            value="<?= esc(old('MaTaiSan') ?? '') ?>"
+            placeholder="Nhập mã thiết bị">
+
+          <?php if (isset($errors['MaTaiSan'])): ?>
+            <div class="invalid-feedback">
+              <?= esc($errors['MaTaiSan']) ?>
+            </div>
+          <?php endif; ?>
+        </div>
+
+        <!-- Tên thiết bị -->
+        <div class="col-md-6">
+          <label for="TenThietBi" class="form-label">
+            Tên Thiết Bị <span class="text-danger">*</span>
+          </label>
+
+          <input type="text"
+            class="form-control <?= isset($errors['TenThietBi']) ? 'is-invalid' : '' ?>"
+            id="TenThietBi"
+            name="TenThietBi"
+            value="<?= esc(old('TenThietBi') ?? '') ?>"
+            placeholder="Nhập tên thiết bị">
+
+          <?php if (isset($errors['TenThietBi'])): ?>
+            <div class="invalid-feedback">
+              <?= esc($errors['TenThietBi']) ?>
+            </div>
+          <?php endif; ?>
+        </div>
+
+        <!-- Danh mục -->
+        <div class="col-md-6">
+          <label for="MaDanhMuc" class="form-label">
+            Danh Mục <span class="text-danger">*</span>
+          </label>
+
+          <select
+            class="form-select <?= isset($errors['MaDanhMuc']) ? 'is-invalid' : '' ?>"
+            id="MaDanhMuc"
+            name="MaDanhMuc">
+
+            <option value="">-- Chọn danh mục --</option>
+
+            <?php foreach ($danhMuc as $item): ?>
+              <option value="<?= esc($item['MaDanhMuc']) ?>"
+                <?= (old('MaDanhMuc') ?? '') == $item['MaDanhMuc'] ? 'selected' : '' ?>>
+                <?= esc($item['TenDanhMuc']) ?>
+              </option>
+            <?php endforeach; ?>
+
+          </select>
+
+          <?php if (isset($errors['MaDanhMuc'])): ?>
+            <div class="invalid-feedback">
+              <?= esc($errors['MaDanhMuc']) ?>
+            </div>
+          <?php endif; ?>
+        </div>
+
+        <!-- Nhà cung cấp -->
+        <div class="col-md-6">
+          <label for="MaNCC" class="form-label">
+            Nhà Cung Cấp
+          </label>
+
+          <select
+            class="form-select <?= isset($errors['MaNCC']) ? 'is-invalid' : '' ?>"
+            id="MaNCC"
+            name="MaNCC">
+
+            <option value="">-- Chọn nhà cung cấp --</option>
+
+            <?php foreach ($nhaCungCap as $item): ?>
+              <option value="<?= esc($item['MaNCC']) ?>"
+                <?= (old('MaNCC') ?? '') == $item['MaNCC'] ? 'selected' : '' ?>>
+                <?= esc($item['TenNCC']) ?>
+              </option>
+            <?php endforeach; ?>
+
+          </select>
+
+          <?php if (isset($errors['MaNCC'])): ?>
+            <div class="invalid-feedback">
+              <?= esc($errors['MaNCC']) ?>
+            </div>
+          <?php endif; ?>
+        </div>
+
+        <!-- Thương hiệu -->
+        <div class="col-md-6">
+          <label for="ThuongHieu" class="form-label">
+            Thương Hiệu
+          </label>
+
+          <input type="text"
+            class="form-control <?= isset($errors['ThuongHieu']) ? 'is-invalid' : '' ?>"
+            id="ThuongHieu"
+            name="ThuongHieu"
+            value="<?= esc(old('ThuongHieu') ?? '') ?>"
+            placeholder="VD: Dell, HP, Logitech">
+
+          <?php if (isset($errors['ThuongHieu'])): ?>
+            <div class="invalid-feedback">
+              <?= esc($errors['ThuongHieu']) ?>
+            </div>
+          <?php endif; ?>
+        </div>
+
+        <!-- Model -->
+        <div class="col-md-6">
+          <label for="Model" class="form-label">
+            Model
+          </label>
+
+          <input type="text"
+            class="form-control <?= isset($errors['Model']) ? 'is-invalid' : '' ?>"
+            id="Model"
+            name="Model"
+            value="<?= esc(old('Model') ?? '') ?>"
+            placeholder="Nhập model thiết bị">
+
+          <?php if (isset($errors['Model'])): ?>
+            <div class="invalid-feedback">
+              <?= esc($errors['Model']) ?>
+            </div>
+          <?php endif; ?>
+        </div>
+
+        <!-- Serial -->
+        <div class="col-md-6">
+          <label for="SoSerial" class="form-label">
+            Số Serial
+          </label>
+
+          <input type="text"
+            class="form-control <?= isset($errors['SoSerial']) ? 'is-invalid' : '' ?>"
+            id="SoSerial"
+            name="SoSerial"
+            value="<?= esc(old('SoSerial') ?? '') ?>"
+            placeholder="Nhập số Serial">
+
+          <?php if (isset($errors['SoSerial'])): ?>
+            <div class="invalid-feedback">
+              <?= esc($errors['SoSerial']) ?>
+            </div>
+          <?php endif; ?>
+        </div>
+
+        <!-- Trạng thái -->
+        <div class="col-md-6">
+          <label for="TrangThai" class="form-label">
+            Trạng Thái <span class="text-danger">*</span>
+          </label>
+
+          <select
+            class="form-select <?= isset($errors['TrangThai']) ? 'is-invalid' : '' ?>"
+            id="TrangThai"
+            name="TrangThai">
+
+            <?php foreach ($trangThai as $key => $value): ?>
+              <option value="<?= esc($key) ?>"
+                <?= (old('TrangThai') ?? 'co_san') === $key ? 'selected' : '' ?>>
+                <?= esc($value) ?>
+              </option>
+            <?php endforeach; ?>
+
+          </select>
+
+          <?php if (isset($errors['TrangThai'])): ?>
+            <div class="invalid-feedback">
+              <?= esc($errors['TrangThai']) ?>
+            </div>
+          <?php endif; ?>
+        </div>
+
+        <!-- Mô tả -->
+        <div class="col-md-12">
+          <label for="MoTa" class="form-label">
+            Mô Tả
+          </label>
+
+          <textarea
+            class="form-control <?= isset($errors['MoTa']) ? 'is-invalid' : '' ?>"
+            id="MoTa"
+            name="MoTa"
+            rows="4"
+            placeholder="Nhập mô tả thiết bị..."><?= esc(old('MoTa') ?? '') ?></textarea>
+
+          <?php if (isset($errors['MoTa'])): ?>
+            <div class="invalid-feedback">
+              <?= esc($errors['MoTa']) ?>
+            </div>
+          <?php endif; ?>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- THÔNG TIN MUA HÀNG -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="card-title mb-0">Thông Tin Mua Hàng</h5>
+    </div>
+
+    <div class="card-body">
+      <div class="row g-3">
+
+        <!-- Ngày mua -->
+        <div class="col-md-4">
+          <label for="NgayMua" class="form-label">
+            Ngày Mua
+          </label>
+
+          <input type="date"
+            class="form-control <?= isset($errors['NgayMua']) ? 'is-invalid' : '' ?>"
+            id="NgayMua"
+            name="NgayMua"
+            value="<?= esc(old('NgayMua') ?? '') ?>">
+
+          <?php if (isset($errors['NgayMua'])): ?>
+            <div class="invalid-feedback">
+              <?= esc($errors['NgayMua']) ?>
+            </div>
+          <?php endif; ?>
+        </div>
+
+        <!-- Giá mua -->
+        <div class="col-md-4">
+          <label for="GiaMua" class="form-label">
+            Giá Mua (VNĐ)
+          </label>
+
+          <input type="number"
+            min="0"
+            class="form-control <?= isset($errors['GiaMua']) ? 'is-invalid' : '' ?>"
+            id="GiaMua"
+            name="GiaMua"
+            value="<?= esc(old('GiaMua') ?? '') ?>"
+            placeholder="Nhập giá mua">
+
+          <?php if (isset($errors['GiaMua'])): ?>
+            <div class="invalid-feedback">
+              <?= esc($errors['GiaMua']) ?>
+            </div>
+          <?php endif; ?>
+        </div>
+
+        <!-- Hạn bảo hành -->
+        <div class="col-md-4">
+          <label for="HanBaoHanh" class="form-label">
+            Hạn Bảo Hành
+          </label>
+
+          <input type="date"
+            class="form-control <?= isset($errors['HanBaoHanh']) ? 'is-invalid' : '' ?>"
+            id="HanBaoHanh"
+            name="HanBaoHanh"
+            value="<?= esc(old('HanBaoHanh') ?? '') ?>">
+
+          <?php if (isset($errors['HanBaoHanh'])): ?>
+            <div class="invalid-feedback">
+              <?= esc($errors['HanBaoHanh']) ?>
+            </div>
+          <?php endif; ?>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</form>

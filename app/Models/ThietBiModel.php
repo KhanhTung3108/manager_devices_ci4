@@ -51,7 +51,7 @@ class ThietBiModel extends Model
 
         'MaTaiSan' => [
             'label' => 'Mã tài sản',
-            'rules' => 'required|max_length[50]|is_unique[thietbi.MaTaiSan,MaTB,{MaTB}]'
+            'rules' => 'required|max_length[50]|regex_match[/^TB[0-9]{4}$/]'
         ],
 
         'TenThietBi' => [
@@ -76,7 +76,7 @@ class ThietBiModel extends Model
 
         'SoSerial' => [
             'label' => 'Số Serial',
-            'rules' => 'permit_empty|max_length[100]|is_unique[thietbi.SoSerial,MaTB,{MaTB}]'
+            'rules' => 'permit_empty|max_length[100]'
         ],
 
         'GiaMua' => [
@@ -106,8 +106,8 @@ class ThietBiModel extends Model
 
         'MaTaiSan' => [
             'required' => 'Vui lòng nhập mã tài sản.',
-            'is_unique' => 'Mã tài sản đã tồn tại.',
-            'max_length' => 'Mã tài sản không được vượt quá 50 ký tự.'
+            'max_length' => 'Mã tài sản không được vượt quá 50 ký tự.',
+            'regex_match' => 'Mã tài sản phải có định dạng TB 0001 (TB + dấu cách + 4 chữ số).'
         ],
 
         'TenThietBi' => [
@@ -116,9 +116,7 @@ class ThietBiModel extends Model
             'max_length' => 'Tên thiết bị không được vượt quá 150 ký tự.'
         ],
 
-        'SoSerial' => [
-            'is_unique' => 'Số Serial đã tồn tại.'
-        ],
+
 
         'GiaMua' => [
             'numeric' => 'Giá mua phải là số.',
