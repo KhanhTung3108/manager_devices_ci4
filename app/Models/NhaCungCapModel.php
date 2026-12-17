@@ -31,17 +31,17 @@ class NhaCungCapModel extends Model
     protected $validationRules = [
         'TenNCC' => [
             'label' => 'Tên nhà cung cấp',
-            'rules' => 'required|min_length[2]|max_length[150]|is_unique[nhacungcap.TenNCC,MaNCC,{MaNCC}]',
+            'rules' => 'required|min_length[2]|max_length[150]',
         ],
 
         'SDT' => [
             'label' => 'Số điện thoại',
-            'rules' => 'permit_empty|max_length[20]|is_unique[nhacungcap.SDT,MaNCC,{MaNCC}]',
+            'rules' => 'required|max_length[20]|regex_match[/^0[0-9]{9}$/]',
         ],
 
         'Email' => [
             'label' => 'Email',
-            'rules' => 'permit_empty|valid_email|max_length[100]|is_unique[nhacungcap.Email,MaNCC,{MaNCC}]',
+            'rules' => 'required|valid_email|max_length[100]',
         ],
 
         'DiaChi' => [
@@ -58,11 +58,14 @@ class NhaCungCapModel extends Model
         ],
 
         'SDT' => [
-            'max_length' => 'Số điện thoại không được vượt quá 20 ký tự.',
-            'is_unique'  => 'Số điện thoại đã được sử dụng.',
+            'required'    => 'Vui lòng nhập số điện thoại.',
+            'max_length'  => 'Số điện thoại không được vượt quá 20 ký tự.',
+            'regex_match' => 'Số điện thoại phải bắt đầu bằng 0 và có đúng 10 chữ số.',
+            'is_unique'   => 'Số điện thoại đã được sử dụng.',
         ],
 
         'Email' => [
+            'required'    => 'Vui lòng nhập Email.',
             'valid_email' => 'Email không đúng định dạng.',
             'max_length'  => 'Email không được vượt quá 100 ký tự.',
             'is_unique'   => 'Email đã được sử dụng.',
@@ -74,6 +77,45 @@ class NhaCungCapModel extends Model
     ];
     protected $skipValidation       = false;
     protected $cleanValidationRules = true;
+
+    // Validation riêng cho Insert
+    public function setRulesForInsert(): self
+    {
+        $rules = $this->validationRules;
+
+        $rules['TenNCC']['rules'] =
+            'required|min_length[2]|max_length[150]|is_unique[nhacungcap.TenNCC,MaNCC]';
+
+        $rules['SDT']['rules'] =
+            'required|max_length[20]|regex_match[/^0[0-9]{9}$/]|is_unique[nhacungcap.SDT,MaNCC]';
+
+        $rules['Email']['rules'] =
+            'required|valid_email|max_length[100]|is_unique[nhacungcap.Email,MaNCC]';
+
+        $this->setValidationRules($rules);
+
+        return $this;
+    }
+
+    // Validation riêng cho Update
+    public function setRulesForUpdate(int $id): self
+    {
+        $rules = $this->validationRules;
+
+        $rules['TenNCC']['rules'] =
+            "required|min_length[2]|max_length[150]|is_unique[nhacungcap.TenNCC,MaNCC,{$id}]";
+
+        $rules['SDT']['rules'] =
+            "required|max_length[20]|regex_match[/^0[0-9]{9}$/]|is_unique[nhacungcap.SDT,MaNCC,{$id}]";
+
+        $rules['Email']['rules'] =
+            "required|valid_email|max_length[100]|is_unique[nhacungcap.Email,MaNCC,{$id}]";
+
+        $this->setValidationRules($rules);
+
+        return $this;
+    }
+
 
     // Callbacks
     // protected $allowCallbacks = true;

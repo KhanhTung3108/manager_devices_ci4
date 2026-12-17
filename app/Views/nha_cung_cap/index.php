@@ -1,5 +1,17 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var array $thietBi
+ * @var array $danhmuc
+ * @var array $nhaCungCap
+ * @var array $filters
+ * @var \CodeIgniter\Pager\Pager $pager
+ * @var array $device
+ */
 
+use Config\Pager;
+
+?>
 <?= $this->section('content') ?>
 
 <!-- Tiêu đề trang -->
@@ -18,9 +30,7 @@
           <h3 class="card-title mb-0">Quản lý nhà cung cấp</h3>
 
           <div class="card-tools">
-            <button type="button"
-              class="btn btn-primary btn-sm"
-              data-bs-toggle="modal"
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal"
               data-bs-target="#createSupplierModal">
               <i class="bi bi-plus-lg"></i> Thêm nhà cung cấp
             </button>
@@ -33,7 +43,6 @@
           <thead>
             <tr>
               <th>STT</th>
-              <th>Mã nhà cung cấp</th>
               <th>Tên nhà cung cấp</th>
               <th>SDT</th>
               <th>Email</th>
@@ -49,7 +58,6 @@
               <?php foreach ($nhaCungCap as $index => $item): ?>
                 <tr>
                   <td><?= $index + 1 ?></td>
-                  <td><?= esc($item['MaNCC']) ?></td>
                   <td><?= esc($item['TenNCC']) ?></td>
                   <td><?= esc($item['SDT'] ?? '') ?></td>
                   <td><?= esc($item['Email'] ?? '') ?></td>
@@ -58,27 +66,34 @@
                   <td><?= esc($item['NgayTao'] ?? '') ?></td>
 
                   <td class="text-nowrap">
-                    <button type="button"
-                      class="btn btn-info btn-sm"
-                      title="Xem chi tiết"
-                      data-bs-toggle="modal"
-                      data-bs-target="#detailSupplierModal">
+                    <!-- Xem -->
+                    <a href="<?= base_url('nha-cung-cap/detail/' . $item['MaNCC']) ?>"
+                      class="btn btn-sm btn-info"
+                      title="Xem chi tiết">
                       <i class="bi bi-eye"></i>
-                    </button>
+                    </a>
+                    <!-- Sưuar -->
+                    <form action="<?= base_url('nha-cung-cap/edit') ?>" method="POST" class="d-inline">
 
-                    <button type="button"
-                      class="btn btn-warning btn-sm"
-                      title="Chỉnh sửa"
-                      data-bs-toggle="modal"
-                      data-bs-target="#editSupplierModal">
-                      <i class="bi bi-pencil-square"></i>
-                    </button>
-
+                      <input
+                        type="hidden"
+                        name="MaNCC"
+                        value="<?= esc($item['MaNCC']) ?>">
+                      <button
+                        type="submit"
+                        class="btn btn-warning btn-sm"
+                        title="Chỉnh sửa">
+                        <i class="bi bi-pencil-square"></i>
+                      </button>
+                    </form>
+                    <!-- xóa  -->
                     <button type="button"
                       class="btn btn-danger btn-sm"
                       title="Xóa"
                       data-bs-toggle="modal"
-                      data-bs-target="#deleteSupplierModal">
+                      data-bs-target="#deleteSupplierModal"
+                      data-id="<?= esc($item['MaNCC']) ?>"
+                      data-name="<?= esc($item['TenNCC']) ?>">
                       <i class="bi bi-trash"></i>
                     </button>
                   </td>
@@ -94,134 +109,118 @@
           </tbody>
         </table>
 
-        <!-- Phân trang: giao diện tạm thời -->
-        <nav aria-label="Page Navigation">
-          <ul class="pagination justify-content-end mt-4">
-            <li class="page-item disabled">
-              <a class="page-link" href="#">Previous</a>
-            </li>
-            <li class="page-item active">
-              <a class="page-link" href="#">1</a>
-            </li>
-            <li class="page-item disabled">
-              <a class="page-link" href="#">Next</a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </div>
+        <!-- Phân trang-->
+        <?php if ($pager->getPageCount() >= 1): ?>
+          <?= $pager->only(['page'])->setPath('nha-cung-cap')->links('default', 'bootstrap_custom') ?>
+        <?php endif; ?>
 
-  </div>
-</div>
+        <!-- Modal Thêm nhà cung cấp -->
+        <div class="modal fade" id="createSupplierModal" tabindex="-1">
+          <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Thêm nhà cung cấp mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
 
-<!-- Modal Thêm nhà cung cấp -->
-<div class="modal fade" id="createSupplierModal" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Thêm nhà cung cấp mới</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
+              <div class="modal-body">
+                <?= $this->include('nha_cung_cap/modals/create') ?>
+              </div>
 
-      <div class="modal-body">
-        <form id="createSupplierForm">
-          <div class="mb-3">
-            <label class="form-label">Tên nhà cung cấp</label>
-            <input type="text" class="form-control" placeholder="Nhập tên nhà cung cấp">
-          </div>
-
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Số điện thoại</label>
-              <input type="text" class="form-control" placeholder="Nhập số điện thoại">
-            </div>
-
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Email</label>
-              <input type="email" class="form-control" placeholder="Nhập email">
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="submit" form="createSuplierForm" class="btn btn-primary">
+                  <i class="bi bi-plus-lg me-1"></i>Thêm nhà cung cấp</button>
+              </div>
             </div>
           </div>
+        </div>
 
-          <div class="mb-3">
-            <label class="form-label">Địa chỉ</label>
-            <input type="text" class="form-control" placeholder="Nhập địa chỉ">
+        <!-- Modal Xem chi tiết -->
+        <div class="modal fade" id="detailSupplierModal" tabindex="-1">
+          <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Thông tin nhà cung cấp</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+
+              <div class="modal-body">
+                <?= $this->include('nha_cung_cap/modals/detail') ?>
+              </div>
+
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+              </div>
+            </div>
           </div>
+        </div>
 
-          <div class="mb-3">
-            <label class="form-label">Mô tả</label>
-            <textarea class="form-control" rows="3" placeholder="Nhập mô tả"></textarea>
+        <!-- Modal Sửa -->
+        <div class="modal fade" id="editSupplierModal" tabindex="-1">
+          <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Sửa thông tin nhà cung cấp</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+
+              <div class="modal-body">
+                <?= $this->include('nha_cung_cap/modals/edit') ?>
+              </div>
+
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="submit" form="editSupplierForm" class="btn btn-primary">Lưu thay đổi</button>
+              </div>
+            </div>
           </div>
-        </form>
-      </div>
+        </div>
 
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-        <button type="button" class="btn btn-primary">Thêm nhà cung cấp</button>
-      </div>
-    </div>
-  </div>
-</div>
+        <!-- Modal Xóa -->
+        <div class="modal fade" id="deleteSupplierModal" tabindex="-1"
+          aria-hidden="true">
 
-<!-- Modal Xem chi tiết -->
-<div class="modal fade" id="detailSupplierModal" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Thông tin nhà cung cấp</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
 
-      <div class="modal-body">
-        <p class="text-muted mb-0">Thông tin chi tiết sẽ được tích hợp ở bước xử lý dữ liệu.</p>
-      </div>
+              <div class="modal-header">
+                <h5 class="modal-title">Xác Nhận Xóa</h5>
 
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-      </div>
-    </div>
-  </div>
-</div>
+                <button type="button" class="btn-close"
+                  data-bs-dismiss="modal"></button>
+              </div>
 
-<!-- Modal Sửa -->
-<div class="modal fade" id="editSupplierModal" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Sửa thông tin nhà cung cấp</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
+              <form method="POST" id="deleteSupplierForm" data-url="<?= base_url('nha-cung-cap/delete') ?>">
+                <?= csrf_field() ?>
 
-      <div class="modal-body">
-        <p class="text-muted mb-0">Form chỉnh sửa sẽ được tích hợp ở bước xử lý dữ liệu.</p>
-      </div>
+                <div class="modal-body">
+                  Bạn có chắc chắn muốn xóa danh mục
+                  <strong id="deleteSupplierName"></strong> không?
+                </div>
 
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-        <button type="button" class="btn btn-primary">Lưu thay đổi</button>
-      </div>
-    </div>
-  </div>
-</div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+                    Hủy
+                  </button>
 
-<!-- Modal Xóa -->
-<div class="modal fade" id="deleteSupplierModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Xác nhận xóa</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
+                  <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i> Xóa
+                  </button>
+                </div>
+              </form>
 
-      <div class="modal-body">
-        Bạn có chắc chắn muốn xóa nhà cung cấp này không?
-      </div>
+            </div>
+          </div>
+        </div>
+        <script>
+          window.supplierPage = {
+            openCreate: <?= session()->getFlashdata('showCreateModal') ? 'true' : 'false' ?>,
+            openDetail: <?= !empty($supplier) ? 'true' : 'false' ?>,
+            openEdit: <?= !empty($showEditModal) ? 'true' : 'false' ?>
+          };
+        </script>
+        <script src="<?= base_url('assets/js/supplier.js') ?>"></script>
 
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-        <button type="button" class="btn btn-danger">Xóa</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<?= $this->endSection() ?>
+        <?= $this->endSection() ?>

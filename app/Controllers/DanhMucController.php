@@ -19,7 +19,7 @@ class DanhMucController extends BaseController
         $data = $this->getListData();
         $data['categoryEdit'] = session()->getFlashdata('categoryEdit');
         $data['showEditModal'] = session()->getFlashdata('showEditModal') ?? false;
-        $data['showCreateModale'] = session()->getFlashdata('showCreateModal') ?? false;
+        $data['showCreateModal'] = session()->getFlashdata('showCreateModal') ?? false;
         return view('danh_muc/index', $data);
     }
     public function store()
@@ -70,14 +70,14 @@ class DanhMucController extends BaseController
 
         if (!$this->isValidId($id)) {
             return redirect()->to(base_url('danh-muc'))
-                ->with('error', 'Mã danh mục không hợp lệ.');
+                ->with('errors', 'Mã danh mục không hợp lệ.');
         }
 
         $categoryEdit = $this->danhMucModel->find($id);
 
         if (!$categoryEdit) {
             return redirect()->to(base_url('danh-muc'))
-                ->with('error', 'Không tìm thấy danh mục.');
+                ->with('errors', 'Không tìm thấy danh mục.');
         }
 
         $data = $this->getListData();
@@ -91,7 +91,7 @@ class DanhMucController extends BaseController
     {
         if (!$this->isValidId($id)) {
             return redirect()->to(base_url('danh-muc'))
-                ->with('error', 'Mã danh mục không hợp lệ.');
+                ->with('errors', 'Mã danh mục không hợp lệ.');
         }
 
         // Kiểm tra danh mục có tồn tại không
@@ -99,7 +99,7 @@ class DanhMucController extends BaseController
 
         if (!$category) {
             return redirect()->to(base_url('danh-muc'))
-                ->with('error', 'Không tìm thấy danh mục.');
+                ->with('errors', 'Không tìm thấy danh mục.');
         }
 
         // Nhận và chuẩn hóa dữ liệu
@@ -137,7 +137,7 @@ class DanhMucController extends BaseController
         // Kiểm tra ID hợp lệ
         if (!$this->isValidId($id)) {
             return redirect()->to(base_url('danh-muc'))
-                ->with('error', 'Mã danh mục không hợp lệ.');
+                ->with('errors', 'Mã danh mục không hợp lệ.');
         }
 
         // Kiểm tra danh mục có tồn tại không
@@ -145,13 +145,13 @@ class DanhMucController extends BaseController
 
         if (!$category) {
             return redirect()->to(base_url('danh-muc'))
-                ->with('error', 'Không tìm thấy danh mục.');
+                ->with('errors', 'Không tìm thấy danh mục.');
         }
 
         // Thực hiện xóa mềm
         if (!$this->danhMucModel->delete($id)) {
             return redirect()->to(base_url('danh-muc'))
-                ->with('error', 'Xóa danh mục thất bại.');
+                ->with('errors', 'Xóa danh mục thất bại.');
         }
 
         // Thông báo thành công

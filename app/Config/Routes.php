@@ -26,3 +26,11 @@ $routes->get('danh-muc/detail/(:num)', 'DanhMucController::detail/$1');
 $routes->post('danh-muc/edit', 'DanhMucController::edit');
 $routes->post('danh-muc/update/(:num)', 'DanhMucController::update/$1');
 $routes->post('danh-muc/delete/(:num)', 'DanhMucController::delete/$1');
+
+// nhà cung cấp
+$routes->post('nha-cung-cap/store', 'NhaCungCapController::store');
+$routes->get('nha-cung-cap/detail/(:num)', 'NhaCungCapController::detail/$1');
+
+$routes->post('nha-cung-cap/edit', 'NhaCungCapController::edit');
+$routes->post('nha-cung-cap/update/(:num)', 'NhaCungCapController::update/$1');
+$routes->post('nha-cung-cap/delete/(:num)', 'NhaCungCapController::delete/$1');
