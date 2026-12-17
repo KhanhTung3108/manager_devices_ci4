@@ -17,13 +17,13 @@ $errors = session()->getFlashdata('errors') ?? [];
             value="<?= esc(old('TenDanhMuc') ?? '') ?>"
             name="TenDanhMuc" placeholder="Nhập tên danh mục">
           <?php if (isset($errors['TenDanhMuc'])): ?>
-            <div class="text-danger small mt-1"><?= $errors['TenDanhMuc'] ?></div>
+            <div class="text-danger small mt-1"><?= esc($errors['TenDanhMuc']) ?></div>
           <?php endif; ?>
         </div>
 
         <div class="col-md-12">
           <label for="MoTa" class="form-label">Mô tả</label>
-          <textarea class="form-control" id="MoTa" name="MoTa" rows="4" placeholder="Nhập mô tả thiết bị..."><?= esc(old('MoTa') ?? '') ?></textarea>
+          <textarea class="form-control" id="MoTa" name="MoTa" rows="4" placeholder="Nhập mô tả danh mục..."><?= esc(old('MoTa') ?? '') ?></textarea>
         </div>
 
       </div>

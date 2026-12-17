@@ -21,3 +21,8 @@ $routes->post('thiet-bi/delete/(:num)', 'ThietBiController::delete/$1');
 
 // danh mục
 $routes->post('danh-muc/store', 'DanhMucController::store');
+$routes->get('danh-muc/detail/(:num)', 'DanhMucController::detail/$1');
+
+$routes->post('danh-muc/edit', 'DanhMucController::edit');
+$routes->post('danh-muc/update/(:num)', 'DanhMucController::update/$1');
+$routes->post('danh-muc/delete/(:num)', 'DanhMucController::delete/$1');

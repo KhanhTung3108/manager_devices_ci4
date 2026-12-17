@@ -77,28 +77,30 @@ use Config\Pager;
 
                   <td>
                     <!-- Xem -->
-                    <button
-                      type="button"
-                      class="btn btn-info btn-sm"
-                      title="Xem chi tiết"
-                      data-bs-toggle="modal"
-                      data-bs-target="#detailCategoryModal">
+                    <a href="<?= base_url('danh-muc/detail/' . $item['MaDanhMuc']) ?>"
+                      class="btn btn-sm btn-info"
+                      title="Xem chi tiết">
                       <i class="bi bi-eye"></i>
-                    </button>
+                    </a>
 
                     <!-- Sửa -->
-                    <button
-                      type="button"
-                      class="btn btn-warning btn-sm"
-                      title="Chỉnh sửa"
-                      data-bs-toggle="modal"
-                      data-bs-target="#editCategoryModal">
-                      <i class="bi bi-pencil-square"></i>
-                    </button>
+                    <form action="<?= base_url('danh-muc/edit') ?>" method="POST" class="d-inline">
+
+                      <input
+                        type="hidden"
+                        name="MaDanhMuc"
+                        value="<?= esc($item['MaDanhMuc']) ?>">
+
+                      <button
+                        type="submit"
+                        class="btn btn-warning btn-sm"
+                        title="Chỉnh sửa">
+                        <i class="bi bi-pencil-square"></i>
+                      </button>
+                    </form>
 
                     <!-- Xóa -->
-                    <button
-                      type="button"
+                    <button type="button"
                       class="btn btn-danger btn-sm"
                       title="Xóa"
                       data-bs-toggle="modal"
@@ -122,6 +124,7 @@ use Config\Pager;
             <?php endif ?>
           </tbody>
         </table>
+
         <?php if ($pager->getPageCount() >= 1): ?>
           <?= $pager->only(['page'])->setPath('danh-muc')->links('default', 'bootstrap_custom') ?>
         <?php endif; ?>
@@ -157,9 +160,8 @@ use Config\Pager;
           Đóng
         </button>
 
-        <button type="button" class="btn btn-primary">
-          Thêm danh mục
-        </button>
+        <button type="submit" form="createCategoryForm" class="btn btn-primary">
+          <i class="bi bi-plus-lg me-1"></i>Thêm Danh Mục</button>
       </div>
 
     </div>
@@ -184,27 +186,7 @@ use Config\Pager;
       </div>
 
       <div class="modal-body">
-        <div class="mb-3">
-          <label class="form-label">Mã danh mục</label>
-          <input type="text" class="form-control" readonly>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Tên danh mục</label>
-          <input type="text" class="form-control" readonly>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Mô tả</label>
-          <textarea class="form-control" rows="3" readonly></textarea>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary"
-          data-bs-dismiss="modal">
-          Đóng
-        </button>
+        <?= $this->include('danh_muc/modals/detail') ?>
       </div>
 
     </div>
@@ -229,26 +211,7 @@ use Config\Pager;
       </div>
 
       <div class="modal-body">
-        <form id="editCategoryForm">
-
-          <div class="mb-3">
-            <label class="form-label">Mã danh mục</label>
-            <input type="text" class="form-control" readonly>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Tên danh mục</label>
-            <input type="text" class="form-control"
-              placeholder="Nhập tên danh mục">
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Mô tả</label>
-            <textarea class="form-control" rows="3"
-              placeholder="Nhập mô tả danh mục"></textarea>
-          </div>
-
-        </form>
+        <?= $this->include('danh_muc/modals/edit') ?>
       </div>
 
       <div class="modal-footer">
@@ -257,9 +220,7 @@ use Config\Pager;
           Đóng
         </button>
 
-        <button type="button" class="btn btn-primary">
-          Lưu thay đổi
-        </button>
+        <button type="submit" form="editCategoryForm" class="btn btn-primary">Lưu thay đổi</button>
       </div>
 
     </div>
@@ -267,6 +228,7 @@ use Config\Pager;
 </div>
 
 
+<!-- Modal xóa danh mục -->
 <!-- Modal xóa danh mục -->
 <div class="modal fade" id="deleteCategoryModal" tabindex="-1"
   aria-hidden="true">
@@ -281,24 +243,35 @@ use Config\Pager;
           data-bs-dismiss="modal"></button>
       </div>
 
-      <div class="modal-body">
-        Bạn có chắc chắn muốn xóa danh mục
-        <strong id="deleteCategoryName"></strong> không?
-      </div>
+      <form method="POST" id="deleteCategoryForm" data-url="<?= base_url('danh-muc/delete') ?>">
+        <?= csrf_field() ?>
 
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary"
-          data-bs-dismiss="modal">
-          Hủy
-        </button>
+        <div class="modal-body">
+          Bạn có chắc chắn muốn xóa danh mục
+          <strong id="deleteCategoryName"></strong> không?
+        </div>
 
-        <button type="button" class="btn btn-danger">
-          Xóa
-        </button>
-      </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary"
+            data-bs-dismiss="modal">
+            Hủy
+          </button>
+
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i> Xóa
+          </button>
+        </div>
+      </form>
 
     </div>
   </div>
 </div>
-
+<script>
+  window.categoryPage = {
+    openCreate: <?= session()->getFlashdata('showCreateModal') ? 'true' : 'false' ?>,
+    openDetail: <?= !empty($category) ? 'true' : 'false' ?>,
+    openEdit: <?= !empty($showEditModal) ? 'true' : 'false' ?>
+  };
+</script>
+<script src="<?= base_url('assets/js/category.js') ?>"></script>
 <?= $this->endSection() ?>

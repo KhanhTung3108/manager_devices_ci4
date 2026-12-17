@@ -11,30 +11,32 @@ class DanhMucModel extends Model
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
 
-    protected $useSoftDeletes   = true;
-    protected $protectFields    = true;
-    protected $allowedFields    = ['TenDanhMuc', 'MoTa'];
+    // Soft Delete
+    protected $useSoftDeletes = true;
+    protected $deletedField   = 'deleted_at';
+
+    // Fields
+    protected $protectFields = true;
+    protected $allowedFields = [
+        'TenDanhMuc',
+        'MoTa'
+    ];
 
     protected bool $allowEmptyInserts = false;
     protected bool $updateOnlyChanged = true;
 
-    // protected array $casts = [];
-    // protected array $castHandlers = [];
-
-    // Dates
+    // Timestamps
     protected $useTimestamps = false;
     protected $dateFormat    = 'datetime';
-    // protected $createdField  = 'created_at';
-    // protected $updatedField  = 'updated_at';
-    protected $deletedField  = 'deleted_at';
 
     // Validation
-    protected $validationRules      = [
+    protected $validationRules = [
         'TenDanhMuc' => [
             'label' => 'Tên danh mục',
-            'rules' => 'required|min_length[2]|max_length[100]|is_unique[danhmuc.TenDanhMuc,MaDanhMuc,{MaDanhMuc}]',
+            'rules' => 'required|min_length[2]|max_length[100]',
         ],
     ];
+
     protected $validationMessages = [
         'TenDanhMuc' => [
             'required'   => 'Vui lòng nhập tên danh mục.',
@@ -47,14 +49,29 @@ class DanhMucModel extends Model
     protected $skipValidation       = false;
     protected $cleanValidationRules = true;
 
-    // // Callbacks
-    // protected $allowCallbacks = true;
-    // protected $beforeInsert   = [];
-    // protected $afterInsert    = [];
-    // protected $beforeUpdate   = [];
-    // protected $afterUpdate    = [];
-    // protected $beforeFind     = [];
-    // protected $afterFind      = [];
-    // protected $beforeDelete   = [];
-    // protected $afterDelete    = [];
+    // Validation riêng cho Insert
+    public function setRulesForInsert(): self
+    {
+        $rules = $this->validationRules;
+
+        $rules['TenDanhMuc']['rules'] =
+            'required|min_length[2]|max_length[100]|is_unique[danhmuc.TenDanhMuc]';
+
+        $this->setValidationRules($rules);
+
+        return $this;
+    }
+
+    // Validation riêng cho Update
+    public function setRulesForUpdate(int $id): self
+    {
+        $rules = $this->validationRules;
+
+        $rules['TenDanhMuc']['rules'] =
+            "required|min_length[2]|max_length[100]|is_unique[danhmuc.TenDanhMuc,MaDanhMuc,{$id}]";
+
+        $this->setValidationRules($rules);
+
+        return $this;
+    }
 }
