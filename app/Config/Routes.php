@@ -34,3 +34,11 @@ $routes->get('nha-cung-cap/detail/(:num)', 'NhaCungCapController::detail/$1');
 $routes->post('nha-cung-cap/edit', 'NhaCungCapController::edit');
 $routes->post('nha-cung-cap/update/(:num)', 'NhaCungCapController::update/$1');
 $routes->post('nha-cung-cap/delete/(:num)', 'NhaCungCapController::delete/$1');
+
+// nhân viên
+$routes->post('nhan-vien/store', 'NhanVienController::store');
+$routes->get('nhan-vien/detail/(:num)', 'NhanVienController::detail/$1');
+
+$routes->post('nhan-vien/edit', 'NhanVienController::edit');
+$routes->post('nhan-vien/update/(:num)', 'NhanVienController::update/$1');
+$routes->post('nhan-vien/delete/(:num)', 'NhanVienController::delete/$1');

@@ -195,7 +195,7 @@ use Config\Pager;
                 <?= csrf_field() ?>
 
                 <div class="modal-body">
-                  Bạn có chắc chắn muốn xóa danh mục
+                  Bạn có chắc chắn muốn xóa nhà cung cấp
                   <strong id="deleteSupplierName"></strong> không?
                 </div>
 

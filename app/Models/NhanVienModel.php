@@ -29,14 +29,10 @@ class NhanVienModel extends Model
 
     // Validation
     protected $validationRules = [
-        'MaTK' => [
-            'label' => 'Tài khoản',
-            'rules' => 'permit_empty|integer|is_unique[nhanvien.MaTK,MaNV,{MaNV}]',
-        ],
 
         'MaNhanSu' => [
             'label' => 'Mã nhân sự',
-            'rules' => 'permit_empty|max_length[30]|is_unique[nhanvien.MaNhanSu,MaNV,{MaNV}]',
+            'rules' => 'required|regex_match[/^NS[0-9]{4}$/]',
         ],
 
         'HoTen' => [
@@ -44,14 +40,14 @@ class NhanVienModel extends Model
             'rules' => 'required|min_length[2]|max_length[100]',
         ],
 
-        'Email' => [
-            'label' => 'Email',
-            'rules' => 'permit_empty|valid_email|max_length[100]|is_unique[nhanvien.Email,MaNV,{MaNV}]',
-        ],
-
         'SDT' => [
             'label' => 'Số điện thoại',
-            'rules' => 'permit_empty|max_length[20]|is_unique[nhanvien.SDT,MaNV,{MaNV}]',
+            'rules' => 'required|max_length[20]|regex_match[/^0[0-9]{9}$/]',
+        ],
+
+        'Email' => [
+            'label' => 'Email',
+            'rules' => 'required|valid_email|max_length[100]',
         ],
 
         'ChucVu' => [
@@ -66,13 +62,9 @@ class NhanVienModel extends Model
     ];
 
     protected $validationMessages = [
-        'MaTK' => [
-            'integer'   => 'Tài khoản không hợp lệ.',
-            'is_unique' => 'Tài khoản này đã được liên kết với nhân viên khác.',
-        ],
-
         'MaNhanSu' => [
-            'max_length' => 'Mã nhân sự không được vượt quá 30 ký tự.',
+            'required' => 'Vui lòng nhập mã nhân sự',
+            'regex_match' => 'Mã nhân sự phải bắt đầu bằng NS + 4 số',
             'is_unique'  => 'Mã nhân sự đã tồn tại.',
         ],
 
@@ -82,15 +74,18 @@ class NhanVienModel extends Model
             'max_length' => 'Họ tên không được vượt quá 100 ký tự.',
         ],
 
+        'SDT' => [
+            'required'    => 'Vui lòng nhập số điện thoại.',
+            'max_length'  => 'Số điện thoại không được vượt quá 20 ký tự.',
+            'regex_match' => 'Số điện thoại phải bắt đầu bằng 0 và có đúng 10 chữ số.',
+            'is_unique'   => 'Số điện thoại đã được sử dụng.',
+        ],
+
         'Email' => [
+            'required'    => 'Vui lòng nhập Email.',
             'valid_email' => 'Email không đúng định dạng.',
             'max_length'  => 'Email không được vượt quá 100 ký tự.',
             'is_unique'   => 'Email đã được sử dụng.',
-        ],
-
-        'SDT' => [
-            'max_length' => 'Số điện thoại không được vượt quá 20 ký tự.',
-            'is_unique'  => 'Số điện thoại đã được sử dụng.',
         ],
 
         'ChucVu' => [
@@ -105,6 +100,43 @@ class NhanVienModel extends Model
     protected $skipValidation       = false;
     protected $cleanValidationRules = true;
 
+    // Validation riêng cho Insert
+    public function setRulesForInsert(): self
+    {
+        $rules = $this->validationRules;
+
+        $rules['MaNhanSu']['rules'] =
+            'required|regex_match[/^NS[0-9]{4}$/]|is_unique[nhanvien.MaNhanSu]';
+
+        $rules['SDT']['rules'] =
+            'required|max_length[20]|regex_match[/^0[0-9]{9}$/]|is_unique[nhanvien.SDT]';
+
+        $rules['Email']['rules'] =
+            'required|valid_email|max_length[100]|is_unique[nhanvien.Email]';
+
+        $this->setValidationRules($rules);
+
+        return $this;
+    }
+
+    // Validation riêng cho Update
+    public function setRulesForUpdate(int $id): self
+    {
+        $rules = $this->validationRules;
+
+        $rules['MaNhanSu']['rules'] =
+            "required|regex_match[/^NS[0-9]{4}$/]|is_unique[nhanvien.MaNhanSu,MaNV,{$id}]";
+
+        $rules['SDT']['rules'] =
+            "required|max_length[20]|regex_match[/^0[0-9]{9}$/]|is_unique[nhanvien.SDT,MaNV,{$id}]";
+
+        $rules['Email']['rules'] =
+            "required|valid_email|max_length[100]|is_unique[nhanvien.Email,MaNV,{$id}]";
+
+        $this->setValidationRules($rules);
+
+        return $this;
+    }
     // Callbacks
     // protected $allowCallbacks = true;
     // protected $beforeInsert   = [];

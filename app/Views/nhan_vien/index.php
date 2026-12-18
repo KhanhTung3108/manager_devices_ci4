@@ -1,5 +1,17 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var array $thietBi
+ * @var array $danhmuc
+ * @var array $nhaCungCap
+ * @var array $filters
+ * @var \CodeIgniter\Pager\Pager $pager
+ * @var array $device
+ */
 
+use Config\Pager;
+
+?>
 <?= $this->section('content') ?>
 
 <!-- Tiêu đề -->
@@ -69,27 +81,34 @@
                   <td><?= esc($item['NgayTao'] ?? '') ?></td>
 
                   <td class="text-nowrap">
-                    <button type="button"
-                      class="btn btn-info btn-sm"
-                      title="Xem chi tiết"
-                      data-bs-toggle="modal"
-                      data-bs-target="#detailEmployeesModal">
+                    <a href="<?= base_url('nhan-vien/detail/' . $item['MaNV']) ?>"
+                      class="btn btn-sm btn-info"
+                      title="Xem chi tiết">
                       <i class="bi bi-eye"></i>
-                    </button>
+                    </a>
 
-                    <button type="button"
-                      class="btn btn-warning btn-sm"
-                      title="Chỉnh sửa"
-                      data-bs-toggle="modal"
-                      data-bs-target="#editEmployeesModal">
-                      <i class="bi bi-pencil-square"></i>
-                    </button>
+                    <!-- Sưuar -->
+                    <form action="<?= base_url('nhan-vien/edit') ?>" method="POST" class="d-inline">
 
+                      <input
+                        type="hidden"
+                        name="MaNV"
+                        value="<?= esc($item['MaNV']) ?>">
+                      <button
+                        type="submit"
+                        class="btn btn-warning btn-sm"
+                        title="Chỉnh sửa">
+                        <i class="bi bi-pencil-square"></i>
+                      </button>
+                    </form>
+                    <!-- xóa  -->
                     <button type="button"
                       class="btn btn-danger btn-sm"
                       title="Xóa"
                       data-bs-toggle="modal"
-                      data-bs-target="#deleteEmployeesModal">
+                      data-bs-target="#deleteEmployeesModal"
+                      data-id="<?= esc($item['MaNV']) ?>"
+                      data-name="<?= esc($item['HoTen']) ?>">
                       <i class="bi bi-trash"></i>
                     </button>
                   </td>
@@ -105,141 +124,117 @@
           </tbody>
         </table>
 
-        <!-- Phân trang giao diện -->
-        <nav aria-label="Page Navigation">
-          <ul class="pagination justify-content-end mt-4">
-            <li class="page-item disabled">
-              <a class="page-link" href="#">Previous</a>
-            </li>
-            <li class="page-item active">
-              <a class="page-link" href="#">1</a>
-            </li>
-            <li class="page-item disabled">
-              <a class="page-link" href="#">Next</a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </div>
+        <!-- Phân trang-->
+        <?php if ($pager->getPageCount() >= 1): ?>
+          <?= $pager->only(['page'])->setPath('nhan-vien')->links('default', 'bootstrap_custom') ?>
+        <?php endif; ?>
 
-  </div>
-</div>
+        <!-- Modal Thêm nhân viên -->
+        <div class="modal fade" id="createEmployeesModal" tabindex="-1">
+          <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Thêm nhân viên mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
 
-<!-- Modal Thêm nhân viên -->
-<div class="modal fade" id="createEmployeesModal" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Thêm nhân viên mới</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
+              <div class="modal-body">
+                <?= $this->include('nhan_vien/modals/create') ?>
+              </div>
 
-      <div class="modal-body">
-        <form id="createEmployeesForm">
-          <div class="mb-3">
-            <label class="form-label">Họ tên</label>
-            <input type="text" class="form-control" placeholder="Nhập họ tên">
-          </div>
-
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Email</label>
-              <input type="email" class="form-control" placeholder="Nhập email">
-            </div>
-
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Số điện thoại</label>
-              <input type="text" class="form-control" placeholder="Nhập số điện thoại">
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="submit" form="createEmployeesForm" class="btn btn-primary">
+                  <i class="bi bi-plus-lg me-1"></i>Thêm nhân viên</button>
+              </div>
             </div>
           </div>
+        </div>
 
-          <div class="mb-3">
-            <label class="form-label">Chức vụ</label>
-            <input type="text" class="form-control" placeholder="Nhập chức vụ">
+        <!-- Modal Xem chi tiết -->
+        <div class="modal fade" id="detailEmployeesModal" tabindex="-1">
+          <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Thông tin nhân viên</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+
+              <div class="modal-body">
+                <?= $this->include('nhan_vien/modals/detail') ?>
+              </div>
+
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+              </div>
+            </div>
           </div>
+        </div>
 
-          <div class="mb-3">
-            <label class="form-label">Trạng thái</label>
-            <select class="form-select">
-              <option value="dang_lam">Đang làm</option>
-              <option value="da_nghi">Đã nghỉ</option>
-            </select>
+        <!-- Modal Sửa -->
+        <div class="modal fade" id="editEmployeesModal" tabindex="-1">
+          <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Sửa thông tin nhân viên</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+
+              <div class="modal-body">
+                <?= $this->include('nhan_vien/modals/edit') ?>
+              </div>
+
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="submit" form="editEmployeesForm" class="btn btn-primary">Lưu thay đổi</button>
+              </div>
+            </div>
           </div>
-        </form>
-      </div>
+        </div>
+        <!-- Modal Xóa -->
+        <div class="modal fade" id="deleteEmployeesModal" tabindex="-1"
+          aria-hidden="true">
 
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-        <button type="button" class="btn btn-primary">Thêm nhân viên</button>
-      </div>
-    </div>
-  </div>
-</div>
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
 
-<!-- Modal Xem chi tiết -->
-<div class="modal fade" id="detailEmployeesModal" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Thông tin nhân viên</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
+              <div class="modal-header">
+                <h5 class="modal-title">Xác Nhận Xóa</h5>
 
-      <div class="modal-body">
-        <p class="text-muted mb-0">
-          Thông tin chi tiết sẽ được tích hợp ở bước xử lý dữ liệu.
-        </p>
-      </div>
+                <button type="button" class="btn-close"
+                  data-bs-dismiss="modal"></button>
+              </div>
 
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-      </div>
-    </div>
-  </div>
-</div>
+              <form method="POST" id="deleteEmployeesForm" data-url="<?= base_url('nhan-vien/delete') ?>">
+                <?= csrf_field() ?>
 
-<!-- Modal Sửa -->
-<div class="modal fade" id="editEmployeesModal" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Sửa thông tin nhân viên</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
+                <div class="modal-body">
+                  Bạn có chắc chắn muốn xóa nhân viên
+                  <strong id="deleteEmployeesName"></strong> không?
+                </div>
 
-      <div class="modal-body">
-        <p class="text-muted mb-0">
-          Form chỉnh sửa sẽ được tích hợp ở bước xử lý dữ liệu.
-        </p>
-      </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+                    Hủy
+                  </button>
 
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-        <button type="button" class="btn btn-primary">Lưu thay đổi</button>
-      </div>
-    </div>
-  </div>
-</div>
+                  <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i> Xóa
+                  </button>
+                </div>
+              </form>
 
-<!-- Modal Xóa -->
-<div class="modal fade" id="deleteEmployeesModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Xác nhận xóa</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
+            </div>
+          </div>
+        </div>
+        <script>
+          window.employeesPage = {
+            openCreate: <?= session()->getFlashdata('showCreateModal') ? 'true' : 'false' ?>,
+            openDetail: <?= !empty($employees) ? 'true' : 'false' ?>,
+            openEdit: <?= !empty($showEditModal) ? 'true' : 'false' ?>
+          };
+        </script>
+        <script src="<?= base_url('assets/js/employees.js') ?>"></script>
 
-      <div class="modal-body">
-        Bạn có chắc chắn muốn xóa nhân viên này không?
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-        <button type="button" class="btn btn-danger">Xóa</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<?= $this->endSection() ?>
+        <?= $this->endSection() ?>

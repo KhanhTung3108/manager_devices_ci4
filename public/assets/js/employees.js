@@ -1,42 +1,68 @@
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener("DOMContentLoaded", function () {
+  // Hiển thị Toast
+  const toastElement = document.getElementById("liveToast");
 
-    const toastElement = document.getElementById('liveToast');
-    if (toastElement) {
-        const toast = new bootstrap.Toast(toastElement, {
-            delay: 4000
-        });
+  if (toastElement) {
+    const toast = new bootstrap.Toast(toastElement, {
+      delay: 4000,
+    });
 
-        toast.show();
+    toast.show();
+  }
+
+  // Modal xóa nhân viên
+  const deleteModal = document.getElementById("deleteEmployeesModal");
+
+  if (deleteModal) {
+    deleteModal.addEventListener("show.bs.modal", function (event) {
+      const button = event.relatedTarget;
+
+      if (!button) return;
+
+      const id = button.getAttribute("data-id");
+      const name = button.getAttribute("data-name");
+
+      const employeeName = document.getElementById("deleteEmployeesName");
+      const form = document.getElementById("deleteEmployeesForm");
+
+      if (employeeName) {
+        employeeName.textContent = name || "";
+      }
+
+      if (form && id) {
+        const baseUrl = form.dataset.url;
+        form.action = `${baseUrl}/${id}`;
+      }
+    });
+  }
+
+  // Trạng thái các modal của trang nhân viên
+  const employeesPage = window.employeesPage || {};
+
+  // Mở modal thêm
+  if (employeesPage.openCreate) {
+    const modal = document.getElementById("createEmployeesModal");
+
+    if (modal) {
+      bootstrap.Modal.getOrCreateInstance(modal).show();
     }
+  }
 
-    // Modal xóa danh mục
-    const deleteModal = document.getElementById('deleteEmployeesModal');
+  // Mở modal chi tiết
+  if (employeesPage.openDetail) {
+    const modal = document.getElementById("detailEmployeesModal");
 
-    if (deleteModal) {
-        deleteModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget;
-
-            const id = button.getAttribute('data-id');
-            const name = button.getAttribute('data-name');
-
-            document.getElementById('deleteEmployeesId').value = id;
-            document.getElementById('deleteEmployeesName').textContent = name;
-        });
+    if (modal) {
+      bootstrap.Modal.getOrCreateInstance(modal).show();
     }
+  }
 
+  // Mở modal sửa
+  if (employeesPage.openEdit) {
+    const modal = document.getElementById("editEmployeesModal");
+
+    if (modal) {
+      bootstrap.Modal.getOrCreateInstance(modal).show();
+    }
+  }
 });
-
-// Mở modal thêm
-if (window.employeesPage.openCreate) {
-    new bootstrap.Modal(document.getElementById('createEmployeesModal')).show();
-}
-
-// Mở modal chi tiết
-if (window.employeesPage.openDetail) {
-    new bootstrap.Modal(document.getElementById('detailEmployeesModal')).show();
-}
-
-// Mở modal sửa
-if (window.employeesPage.openEdit) {
-    new bootstrap.Modal(document.getElementById('editEmployeesModal')).show();
-}
