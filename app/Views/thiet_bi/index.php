@@ -227,7 +227,7 @@ use Config\Pager;
         </table>
 
         <!-- Phân trang -->
-        <?php if ($pager->getPageCount() > 1): ?>
+        <?php if ($pager->getPageCount() >= 1): ?>
           <?= $pager->setPath('thiet-bi')->links('default', 'bootstrap_custom') ?>
         <?php endif; ?>
         <!-- Modal thêm thiết bị -->

@@ -23,7 +23,11 @@ class CreateThietBiTable extends Migration
       'HanBaoHanh' => ['type' => 'DATE', 'null' => true],
       'HinhAnh' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
       'MoTa' => ['type' => 'TEXT', 'null' => true],
-      'TrangThai' => ['type' => 'ENUM', 'constraint' => ['co_san', 'bao_tri', 'hong', 'da_thanh_ly'], 'default' => 'co_san'],
+      'TrangThai' => [
+        'type' => 'ENUM',
+        'constraint' => ['co_san', 'bao_tri'],
+        'default' => 'co_san'
+      ],
       'NgayTao' => ['type' => 'TIMESTAMP', 'null' => true, 'default' => new RawSql('CURRENT_TIMESTAMP')],
     ]);
 

@@ -42,3 +42,15 @@ $routes->get('nhan-vien/detail/(:num)', 'NhanVienController::detail/$1');
 $routes->post('nhan-vien/edit', 'NhanVienController::edit');
 $routes->post('nhan-vien/update/(:num)', 'NhanVienController::update/$1');
 $routes->post('nhan-vien/delete/(:num)', 'NhanVienController::delete/$1');
+
+// bảo trì
+$routes->post('bao-tri/store', 'BaoTriController::store');
+$routes->get('bao-tri/detail/(:num)', 'BaoTriController::detail/$1');
+
+$routes->post('bao-tri/edit', 'BaoTriController::edit');
+$routes->post('bao-tri/update/(:num)', 'BaoTriController::update/$1');
+$routes->post('bao-tri/delete/(:num)', 'BaoTriController::delete/$1');
+
+$routes->get('xu-ly-bao-tri', 'BaoTriController::xuLy');
+$routes->post('xu-ly-bao-tri/tiep-nhan', 'BaoTriController::tiepNhan');
+$routes->post('xu-ly-bao-tri/hoan-thanh', 'BaoTriController::hoanThanh');

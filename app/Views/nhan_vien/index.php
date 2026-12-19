@@ -230,7 +230,7 @@ use Config\Pager;
         </div>
         <script>
           window.employeesPage = {
-            openCreate: <?= session()->getFlashdata('showCreateModal') ? 'true' : 'false' ?>,
+            openCreate: <?= !empty($showCreateModal) ? 'true' : 'false' ?>,
             openDetail: <?= !empty($employees) ? 'true' : 'false' ?>,
             openEdit: <?= !empty($showEditModal) ? 'true' : 'false' ?>
           };

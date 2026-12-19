@@ -37,7 +37,7 @@ class NhanVienModel extends Model
 
         'HoTen' => [
             'label' => 'Họ tên',
-            'rules' => 'required|min_length[2]|max_length[100]',
+            'rules'  => 'required|min_length[2]|max_length[100]|regex_match[/^[\p{L}\s]+$/u]',
         ],
 
         'SDT' => [
@@ -72,6 +72,7 @@ class NhanVienModel extends Model
             'required'   => 'Vui lòng nhập họ tên nhân viên.',
             'min_length' => 'Họ tên phải có ít nhất 2 ký tự.',
             'max_length' => 'Họ tên không được vượt quá 100 ký tự.',
+            'regex_match' => 'Họ tên chỉ được chứa chữ cái và khoảng trắng.',
         ],
 
         'SDT' => [

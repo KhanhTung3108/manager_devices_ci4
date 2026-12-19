@@ -73,11 +73,12 @@ class ThietBiModel extends Model
         // Tên thiết bị
         'TenThietBi' => [
             'label'  => 'Tên thiết bị',
-            'rules'  => 'required|min_length[2]|max_length[150]',
+            'rules'  => 'required|min_length[2]|max_length[150]|regex_match[/^[\p{L}\p{N}\s\-_().,&\/]+$/u]',
             'errors' => [
-                'required'   => 'Vui lòng nhập tên thiết bị.',
-                'min_length' => 'Tên thiết bị phải có ít nhất 2 ký tự.',
-                'max_length' => 'Tên thiết bị không được quá 150 ký tự.',
+                'required'    => 'Vui lòng nhập tên thiết bị.',
+                'min_length'  => 'Tên thiết bị phải có ít nhất 2 ký tự.',
+                'max_length'  => 'Tên thiết bị không được quá 150 ký tự.',
+                'regex_match' => 'Tên thiết bị chứa ký tự không hợp lệ.',
             ],
         ],
 

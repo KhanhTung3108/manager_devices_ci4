@@ -31,7 +31,7 @@ class NhaCungCapModel extends Model
     protected $validationRules = [
         'TenNCC' => [
             'label' => 'Tên nhà cung cấp',
-            'rules' => 'required|min_length[2]|max_length[150]',
+            'rules'  => 'required|min_length[2]|max_length[150]|regex_match[/^[\p{L}\p{N}\s\-_().,&\/]+$/u]',
         ],
 
         'SDT' => [
@@ -55,6 +55,7 @@ class NhaCungCapModel extends Model
             'min_length' => 'Tên nhà cung cấp phải có ít nhất 2 ký tự.',
             'max_length' => 'Tên nhà cung cấp không được vượt quá 150 ký tự.',
             'is_unique'  => 'Tên nhà cung cấp đã tồn tại.',
+            'regex_match' => 'Tên nhà cung cấp chứa ký tự không hợp lệ.',
         ],
 
         'SDT' => [
@@ -84,8 +85,7 @@ class NhaCungCapModel extends Model
         $rules = $this->validationRules;
 
         $rules['TenNCC']['rules'] =
-            'required|min_length[2]|max_length[150]|is_unique[nhacungcap.TenNCC,MaNCC]';
-
+            'required|min_length[2]|max_length[150]|regex_match[/^[\p{L}\p{N}\s\-_().,&\/]+$/u]|is_unique[nhacungcap.TenNCC,MaNCC]';
         $rules['SDT']['rules'] =
             'required|max_length[20]|regex_match[/^0[0-9]{9}$/]|is_unique[nhacungcap.SDT,MaNCC]';
 
@@ -103,7 +103,7 @@ class NhaCungCapModel extends Model
         $rules = $this->validationRules;
 
         $rules['TenNCC']['rules'] =
-            "required|min_length[2]|max_length[150]|is_unique[nhacungcap.TenNCC,MaNCC,{$id}]";
+            "required|min_length[2]|max_length[150]|regex_match[/^[\p{L}\p{N}\s\-_().,&\/]+$/u]|is_unique[nhacungcap.TenNCC,MaNCC,{$id}]";
 
         $rules['SDT']['rules'] =
             "required|max_length[20]|regex_match[/^0[0-9]{9}$/]|is_unique[nhacungcap.SDT,MaNCC,{$id}]";

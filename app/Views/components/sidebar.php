@@ -24,29 +24,7 @@ $isDeviceMenuActive = in_array($currentPage, [
     </a>
   </div>
 
-  <!-- Sidebar Search -->
-  <div class="sidebar-search" role="search">
-    <label for="sidebar-search-input" class="visually-hidden">
-      Lọc menu
-    </label>
-
-    <input
-      type="search"
-      id="sidebar-search-input"
-      class="form-control form-control-sm"
-      placeholder="Lọc menu..."
-      autocomplete="off"
-      data-lte-toggle="sidebar-search"
-      data-lte-target="#navigation">
-
-    <p
-      class="fs-7 text-secondary mt-2 mb-0"
-      data-lte-search-empty
-      role="status"
-      hidden>
-      Không có mục phù hợp.
-    </p>
-  </div>
+  
 
   <!-- Sidebar Menu -->
   <div class="sidebar-wrapper">
@@ -139,12 +117,23 @@ $isDeviceMenuActive = in_array($currentPage, [
           QUẢN LÝ BẢO TRÌ
         </li>
 
+        <!-- Bảo trì thiết bị -->
         <li class="nav-item">
           <a
             href="<?= base_url('bao-tri') ?>"
             class="nav-link <?= $currentPage === 'bao-tri' ? 'active' : '' ?>">
             <i class="nav-icon bi bi-tools"></i>
             <p>Bảo trì thiết bị</p>
+          </a>
+        </li>
+
+        <!-- Xử lý bảo trì -->
+        <li class="nav-item">
+          <a
+            href="<?= base_url('xu-ly-bao-tri') ?>"
+            class="nav-link <?= $currentPage === 'xu-ly-bao-tri' ? 'active' : '' ?>">
+            <i class="nav-icon bi bi-clipboard-check"></i>
+            <p>Xử lý bảo trì</p>
           </a>
         </li>
 

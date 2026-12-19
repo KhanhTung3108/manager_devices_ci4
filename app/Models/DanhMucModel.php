@@ -33,7 +33,7 @@ class DanhMucModel extends Model
     protected $validationRules = [
         'TenDanhMuc' => [
             'label' => 'Tên danh mục',
-            'rules' => 'required|min_length[2]|max_length[100]',
+            'rules'  => 'required|min_length[2]|max_length[100]|regex_match[/^[\p{L}\p{N}\s\-_().,&\/]+$/u]',
         ],
     ];
 
@@ -43,6 +43,7 @@ class DanhMucModel extends Model
             'min_length' => 'Tên danh mục phải có ít nhất 2 ký tự.',
             'max_length' => 'Tên danh mục không được vượt quá 100 ký tự.',
             'is_unique'  => 'Tên danh mục đã tồn tại.',
+            'regex_match' => 'Tên danh mục chứa ký tự không hợp lệ.',
         ],
     ];
 
@@ -55,7 +56,7 @@ class DanhMucModel extends Model
         $rules = $this->validationRules;
 
         $rules['TenDanhMuc']['rules'] =
-            'required|min_length[2]|max_length[100]|is_unique[danhmuc.TenDanhMuc]';
+            'required|min_length[2]|max_length[100]|regex_match[/^[\p{L}\p{N}\s\-_().,&\/]+$/u]|is_unique[danhmuc.TenDanhMuc]';
 
         $this->setValidationRules($rules);
 
@@ -68,7 +69,7 @@ class DanhMucModel extends Model
         $rules = $this->validationRules;
 
         $rules['TenDanhMuc']['rules'] =
-            "required|min_length[2]|max_length[100]|is_unique[danhmuc.TenDanhMuc,MaDanhMuc,{$id}]";
+            "required|min_length[2]|max_length[100]|regex_match[/^[\p{L}\p{N}\s\-_().,&\/]+$/u]|is_unique[danhmuc.TenDanhMuc,MaDanhMuc,{$id}]";
 
         $this->setValidationRules($rules);
 

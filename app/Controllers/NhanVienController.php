@@ -143,10 +143,12 @@ class NhanVienController extends BaseController
         try {
             if (!$this->nhanVienModel->update($id, $data)) {
                 $db->transRollback();
+
                 return redirect()->to(base_url('nhan-vien'))
                     ->withInput()
-                    ->with('errors', $this->nhanVienModel->errors())
-                    ->with('showCreateModal', true);
+                    ->with('employeesEdit', $employees)
+                    ->with('showEditModal', true)
+                    ->with('errors', $this->nhanVienModel->errors());
             }
             //nếu nhân viên trạng thái đã nghi thì khóa tk
             if (($data['Status'] ?? $employees['Status']) === 'da_nghi') {

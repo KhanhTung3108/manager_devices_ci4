@@ -1,5 +1,17 @@
 <?= $this->extend('layouts/main') ?>
+<?php
+/**
+ * @var array $thietBi
+ * @var array $danhmuc
+ * @var array $nhaCungCap
+ * @var array $filters
+ * @var \CodeIgniter\Pager\Pager $pager
+ * @var array $device
+ */
 
+use Config\Pager;
+
+?>
 <?= $this->section('content') ?>
 
 <!-- Tiêu đề trang -->
@@ -108,27 +120,36 @@
                   </td>
 
                   <td class="text-nowrap">
-                    <button type="button"
-                      class="btn btn-info btn-sm"
-                      title="Xem chi tiết"
-                      data-bs-toggle="modal"
-                      data-bs-target="#detailMaintenanceModal">
+                    <a href="<?= base_url('bao-tri/detail/' . $item['MaBaoTri']) ?>"
+                      class="btn btn-sm btn-info"
+                      title="Xem chi tiết">
                       <i class="bi bi-eye"></i>
-                    </button>
+                    </a>
 
-                    <button type="button"
-                      class="btn btn-warning btn-sm"
-                      title="Chỉnh sửa"
-                      data-bs-toggle="modal"
-                      data-bs-target="#editMaintenanceModal">
-                      <i class="bi bi-pencil-square"></i>
-                    </button>
+                    <!-- Sửa -->
+                    <form action="<?= base_url('bao-tri/edit') ?>" method="POST" class="d-inline">
 
+                      <input
+                        type="hidden"
+                        name="MaBaoTri"
+                        value="<?= esc($item['MaBaoTri']) ?>">
+
+                      <button
+                        type="submit"
+                        class="btn btn-warning btn-sm"
+                        title="Chỉnh sửa">
+                        <i class="bi bi-pencil-square"></i>
+                      </button>
+                    </form>
+
+                    <!-- Xóa -->
                     <button type="button"
                       class="btn btn-danger btn-sm"
                       title="Xóa"
                       data-bs-toggle="modal"
-                      data-bs-target="#deleteMaintenanceModal">
+                      data-bs-target="#deleteMaintenanceModal"
+                      data-id="<?= esc($item['MaBaoTri']) ?>"
+                      data-name="<?= esc($item['MaBaoTri']) ?>">
                       <i class="bi bi-trash"></i>
                     </button>
                   </td>
@@ -145,19 +166,9 @@
         </table>
 
         <!-- Phân trang giao diện -->
-        <nav aria-label="Page Navigation">
-          <ul class="pagination justify-content-end mt-4">
-            <li class="page-item disabled">
-              <a class="page-link" href="#">Previous</a>
-            </li>
-            <li class="page-item active">
-              <a class="page-link" href="#">1</a>
-            </li>
-            <li class="page-item disabled">
-              <a class="page-link" href="#">Next</a>
-            </li>
-          </ul>
-        </nav>
+        <?php if ($pager->getPageCount() >= 1): ?>
+          <?= $pager->only(['page'])->setPath('bao-tri')->links('default', 'bootstrap_custom') ?>
+        <?php endif; ?>
       </div>
     </div>
 
@@ -174,80 +185,13 @@
       </div>
 
       <div class="modal-body">
-        <form id="createMaintenanceForm">
-          <div class="mb-3">
-            <label class="form-label">Thiết bị</label>
-            <select class="form-select">
-              <option value="">-- Chọn thiết bị --</option>
-            </select>
-          </div>
-
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Người báo hỏng</label>
-              <select class="form-select">
-                <option value="">-- Chọn nhân viên --</option>
-              </select>
-            </div>
-
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Người xử lý</label>
-              <select class="form-select">
-                <option value="">-- Chọn kỹ thuật viên --</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Loại bảo trì</label>
-              <select class="form-select">
-                <option value="sua_chua">Sửa chữa</option>
-                <option value="bao_duong">Bảo dưỡng</option>
-              </select>
-            </div>
-
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Ngày bảo trì</label>
-              <input type="date" class="form-control">
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Ngày hoàn thành</label>
-            <input type="date" class="form-control">
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Nội dung bảo trì</label>
-            <textarea class="form-control" rows="3"
-              placeholder="Nhập nội dung bảo trì"></textarea>
-          </div>
-
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Chi phí</label>
-              <input type="number" class="form-control"
-                min="0" placeholder="Nhập chi phí">
-            </div>
-
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Trạng thái</label>
-              <select class="form-select">
-                <option value="cho_xu_ly">Chờ xử lý</option>
-                <option value="dang_xu_ly">Đang xử lý</option>
-                <option value="hoan_thanh">Hoàn thành</option>
-                <option value="da_huy">Đã hủy</option>
-              </select>
-            </div>
-          </div>
-        </form>
+        <?= $this->include('bao_tri/modals/create') ?>
       </div>
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary"
           data-bs-dismiss="modal">Đóng</button>
-        <button type="button" class="btn btn-primary">
+        <button type="submit" form="createMaintenanceForm" class="btn btn-primary">
           Thêm phiếu bảo trì
         </button>
       </div>
@@ -265,9 +209,7 @@
       </div>
 
       <div class="modal-body">
-        <p class="text-muted mb-0">
-          Thông tin chi tiết sẽ được tích hợp khi kết nối dữ liệu.
-        </p>
+        <?= $this->include('bao_tri/modals/detail') ?>
       </div>
 
       <div class="modal-footer">
@@ -288,17 +230,13 @@
       </div>
 
       <div class="modal-body">
-        <p class="text-muted mb-0">
-          Form chỉnh sửa sẽ được tích hợp ở bước xử lý dữ liệu.
-        </p>
+        <?= $this->include('bao_tri/modals/edit') ?>
       </div>
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary"
           data-bs-dismiss="modal">Đóng</button>
-        <button type="button" class="btn btn-primary">
-          Lưu thay đổi
-        </button>
+        <button type="submit" form="editMaintenanceForm" class="btn btn-primary">Lưu thay đổi</button>
       </div>
     </div>
   </div>
@@ -309,21 +247,36 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Xác nhận xóa</h5>
+        <h5 class="modal-title">Xác nhận hủy</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
 
-      <div class="modal-body">
-        Bạn có chắc chắn muốn xóa phiếu bảo trì này không?
-      </div>
+      <form method="POST" id="deleteMaintenanceForm" data-url="<?= base_url('bao-tri/delete') ?>">
+        <?= csrf_field() ?>
 
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary"
-          data-bs-dismiss="modal">Hủy</button>
-        <button type="button" class="btn btn-danger">Xóa</button>
-      </div>
+        <div class="modal-body">
+          Bạn có chắc chắn muốn hủy phiếu bảo trì này không ?
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary"
+            data-bs-dismiss="modal">
+            Hủy
+          </button>
+
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i> Hủy
+          </button>
+        </div>
+      </form>
     </div>
   </div>
-</div>
-
-<?= $this->endSection() ?>
+  <script>
+    window.maintenancePage = {
+      openCreate: <?= session()->getFlashdata('showCreateModal') ? 'true' : 'false' ?>,
+      openDetail: <?= !empty($chiTietBaoTri) ? 'true' : 'false' ?>,
+      openEdit: <?= !empty($showEditModal) ? 'true' : 'false' ?>
+    };
+  </script>
+  <script src="<?= base_url('assets/js/maintenance.js') ?>"></script>
+  <?= $this->endSection() ?>
