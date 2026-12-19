@@ -1,69 +1,179 @@
-# CodeIgniter 4 Application Starter
+# DEVICE MANAGER
 
-## What is CodeIgniter?
+**Website quản lý thiết bị nội bộ doanh nghiệp**
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+Device Manager là ứng dụng web được xây dựng nhằm hỗ trợ doanh nghiệp quản lý thông tin thiết bị, danh mục, nhà cung cấp, nhân viên và quá trình bảo trì thiết bị. Hệ thống giúp quản lý tài sản tập trung, theo dõi tình trạng thiết bị và hỗ trợ quá trình sử dụng thiết bị hiệu quả hơn.
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+## 1. Công nghệ sử dụng
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+- **Backend:** PHP 8.3, CodeIgniter 4.7.7
+- **Database:** MySQL
+- **Frontend:** HTML5, CSS3, JavaScript, Bootstrap
+- **UI Framework:** AdminLTE 4
+- **Database Access:** CodeIgniter Model, Query Builder
+- **Architecture:** MVC (Model - View - Controller)
+- **Development Environment:** Laragon, Visual Studio Code
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+## 2. Chức năng chính
 
-## Installation & updates
+### 2.1. Quản lý thiết bị
+- Xem danh sách thiết bị.
+- Thêm, sửa và xóa thiết bị.
+- Quản lý mã tài sản, tên thiết bị, thương hiệu, model và số serial.
+- Theo dõi tình trạng thiết bị.
+- Quản lý thông tin mua hàng và bảo hành.
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+### 2.2. Quản lý danh mục
+- Xem danh sách danh mục thiết bị.
+- Thêm, sửa và xóa danh mục.
+- Phân loại thiết bị theo từng nhóm.
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+### 2.3. Quản lý nhà cung cấp
+- Quản lý thông tin nhà cung cấp.
+- Thêm, sửa và xóa nhà cung cấp.
+- Lưu trữ thông tin liên hệ và địa chỉ.
 
-## Setup
+### 2.4. Quản lý nhân viên
+- Quản lý thông tin nhân viên.
+- Liên kết tài khoản với hồ sơ nhân viên.
+- Theo dõi trạng thái làm việc.
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+### 2.5. Quản lý mượn và trả thiết bị
+- Quản lý phiếu mượn thiết bị.
+- Theo dõi trạng thái phiếu mượn.
+- Quản lý quá trình bàn giao và trả thiết bị.
+- Theo dõi lịch sử mượn trả.
 
-## Important Change with index.php
+### 2.6. Quản lý bảo trì
+- Tạo yêu cầu bảo trì thiết bị.
+- Phân loại sửa chữa và bảo dưỡng.
+- Theo dõi trạng thái xử lý.
+- Lưu thông tin chi phí và kết quả bảo trì.
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+## 3. Cấu trúc dự án
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+Dự án được tổ chức theo mô hình MVC của CodeIgniter 4:
 
-**Please** read the user guide for a better explanation of how CI4 works!
+```text
+manager-devices-ci4/
+│
+├── app/
+│   ├── Config/
+│   │   └── Routes.php
+│   ├── Controllers/
+│   ├── Models/
+│   ├── Views/
+│   └── Database/
+│       ├── Migrations/
+│       └── Seeds/
+│
+├── public/
+│   ├── assets/
+│   └── index.php
+│
+├── tests/
+├── vendor/
+├── writable/
+├── .env
+├── composer.json
+└── spark
+```
 
-## Repository Management
+## 4. Cài đặt và chạy dự án
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+### Bước 1: Clone repository
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+```bash
+git clone <repository-url>
+```
 
-## Server Requirements
+Di chuyển vào thư mục dự án:
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+```bash
+cd manager-devices-ci4
+```
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+### Bước 2: Cài đặt dependencies
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
+```bash
+composer install
+```
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+### Bước 3: Cấu hình môi trường
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+Sao chép file `env` thành `.env`:
+
+```bash
+copy env .env
+```
+
+Mở file `.env` và cấu hình:
+
+```ini
+CI_ENVIRONMENT = development
+
+app.baseURL = 'http://php.test/manager-devices-ci4/public/'
+
+database.default.hostname = localhost
+database.default.database = manager_devices_ci4
+database.default.username = root
+database.default.password =
+database.default.DBDriver = MySQLi
+database.default.port = 3306
+```
+
+Điều chỉnh thông tin database theo môi trường máy tính đang sử dụng.
+
+### Bước 4: Tạo database
+
+Tạo database MySQL với tên:
+
+```sql
+CREATE DATABASE manager_devices_ci4
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+```
+
+### Bước 5: Chạy Migration
+
+```bash
+php spark migrate
+```
+
+### Bước 6: Thêm dữ liệu mẫu
+
+```bash
+php spark db:seed DatabaseSeeder
+```
+
+Seeder tạo dữ liệu mẫu cho danh mục, nhà cung cấp và thiết bị.
+
+### Bước 7: Chạy dự án
+
+Có thể sử dụng Laragon hoặc chạy trực tiếp bằng lệnh:
+
+```bash
+php spark serve
+```
+
+Sau đó truy cập:
+
+```text
+http://localhost:8080
+```
+
+Nếu sử dụng Virtual Host trên Laragon, truy cập địa chỉ đã cấu hình tương ứng.
+
+## 5. Yêu cầu hệ thống
+
+- PHP 8.2 trở lên.
+- Composer.
+- MySQL 8.0 trở lên.
+- Các PHP Extension cần thiết: `intl`, `mbstring`, `json`, `mysqli`.
+- Web Server: Apache hoặc PHP Development Server.
+
+## 6. Tác giả
+
+**Device Manager** – Dự án học tập xây dựng ứng dụng web quản lý thiết bị nội bộ doanh nghiệp.
+
+**Framework:** CodeIgniter 4.
