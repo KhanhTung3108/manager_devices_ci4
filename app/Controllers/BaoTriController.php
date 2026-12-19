@@ -81,7 +81,7 @@ class BaoTriController extends BaseController
     {
         if (!$this->isValidId($id)) {
             return redirect()->to(base_url('bao-tri'))
-                ->with('errors', 'Mã phiếu bảo trì không hợp lệ');
+                ->with('error', 'Mã phiếu bảo trì không hợp lệ');
         }
 
         $chiTietBaoTri = $this->baoTriModel
@@ -100,7 +100,7 @@ class BaoTriController extends BaseController
 
         if (!$chiTietBaoTri) {
             return redirect()->to(base_url('bao-tri'))
-                ->with('errors', 'Không tìm thấy phiếu bảo trì');
+                ->with('error', 'Không tìm thấy phiếu bảo trì');
         }
 
         $data = $this->getListData();
@@ -114,7 +114,7 @@ class BaoTriController extends BaseController
 
         if (!$this->isValidId($id)) {
             return redirect()->to(base_url('bao-tri'))
-                ->with('errors', 'Mã phiếu bảo trì không hợp lệ');
+                ->with('error', 'Mã phiếu bảo trì không hợp lệ');
         }
 
         $baoTriEdit = $this->baoTriModel
@@ -128,12 +128,12 @@ class BaoTriController extends BaseController
 
         if (!$baoTriEdit) {
             return redirect()->to(base_url('bao-tri'))
-                ->with('errors', 'Không tìm thấy phiếu bảo trì');
+                ->with('error', 'Không tìm thấy phiếu bảo trì');
         }
 
         if ($baoTriEdit['TrangThai'] !== 'cho_xu_ly') {
             return redirect()->to(base_url('bao-tri'))
-                ->with('errors', 'Chỉ được sửa phiếu đang chờ xử lý');
+                ->with('error', 'Chỉ được sửa phiếu đang chờ xử lý');
         }
 
         $data = $this->getListData();
@@ -154,12 +154,12 @@ class BaoTriController extends BaseController
 
         if (!$baoTri) {
             return redirect()->to(base_url('bao-tri'))
-                ->with('errors', 'Không tìm thấy phiếu bảo trì');
+                ->with('error', 'Không tìm thấy phiếu bảo trì');
         }
 
         if ($baoTri['TrangThai'] !== 'cho_xu_ly') {
             return redirect()->to(base_url('bao-tri'))
-                ->with('errors', 'Chỉ được sửa phiếu đang chờ xử lý');
+                ->with('error', 'Chỉ được sửa phiếu đang chờ xử lý');
         }
 
         $data = $this->normalizeData($this->request->getPost());

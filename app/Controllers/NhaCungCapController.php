@@ -51,12 +51,12 @@ class NhaCungCapController extends BaseController
     {
         if (!$this->isValidId($id)) {
             return redirect()->to(base_url('nha-cung-cap'))
-                ->with('errors', 'Mã nhà cung cấp không hợp lệ');
+                ->with('error', 'Mã nhà cung cấp không hợp lệ');
         }
         $supplier = $this->nhaCungCapModel->find($id);
         if (!$supplier) {
             return redirect()->to(base_url('nha-cung-cap'))
-                ->with('errors', 'Không tìm thấy nhà cung cấp');
+                ->with('error', 'Không tìm thấy nhà cung cấp');
         }
         $data = $this->getListData();
         $data['supplier'] = $supplier;
@@ -68,12 +68,12 @@ class NhaCungCapController extends BaseController
 
         if (!$this->isValidId($id)) {
             return redirect()->to(base_url('nha-cung-cap'))
-                ->with('errors', 'Mã nhà cung cấp không hợp lệ');
+                ->with('error', 'Mã nhà cung cấp không hợp lệ');
         }
         $supplierEdit = $this->nhaCungCapModel->find($id);
         if (!$supplierEdit) {
             return redirect()->to(base_url('nha-cung-cap'))
-                ->with('errors', 'Không tìm thấy nhà cung cấp');
+                ->with('error', 'Không tìm thấy nhà cung cấp');
         }
 
         $data = $this->getListData();
@@ -87,13 +87,13 @@ class NhaCungCapController extends BaseController
     {
         if (!$this->isValidId($id)) {
             return redirect()->to(base_url('nha-cung-cap'))
-                ->with('errors', 'Mã nhà cung cấp không hợp lệ');
+                ->with('error', 'Mã nhà cung cấp không hợp lệ');
         }
 
         $supplier = $this->nhaCungCapModel->find($id);
         if (!$supplier) {
             return redirect()->to(base_url('nha-cung-cap'))
-                ->with('errors', 'Không tìm thấy nhà cung cấp');
+                ->with('error', 'Không tìm thấy nhà cung cấp');
         }
         $data = $this->request->getPost() ?? [];
         foreach ($data as $key => $value) {
@@ -123,16 +123,16 @@ class NhaCungCapController extends BaseController
     public function delete($id) {
         if (!$this->isValidId($id)) {
             return redirect()->to(base_url('nha-cung-cap'))
-                ->with('errors', 'Mã nhà cung cấp không hợp lệ');
+                ->with('error', 'Mã nhà cung cấp không hợp lệ');
         }
         $supplier = $this->nhaCungCapModel->find($id);
         if(!$supplier){
             return redirect()->to(base_url('nha-cung-cap'))
-                ->with('errors', 'Không tìm thấy nhà cung cấp');
+                ->with('error', 'Không tìm thấy nhà cung cấp');
         }
         if(!$this->nhaCungCapModel->delete($id)){
             return redirect()->to(base_url('nha-cung-cap'))
-                ->with('errors', 'Xóa nhà cung cấp thât bại');
+                ->with('error', 'Xóa nhà cung cấp thât bại');
         }
         return redirect()->to(base_url('nha-cung-cap'))
             ->with('success', 'Xóa nhà cung cấp thành công');

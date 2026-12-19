@@ -86,12 +86,12 @@ class NhanVienController extends BaseController
     {
         if (!$this->isValidId($id)) {
             return redirect()->to(base_url('nhan-vien'))
-                ->with('errors', 'Mã nhân viên không hợp lệ');
+                ->with('error', 'Mã nhân viên không hợp lệ');
         }
         $employees = $this->nhanVienModel->find($id);
         if (!$employees) {
             return redirect()->to(base_url('nhan-vien'))
-                ->with('errors', 'Không tìm thấy nhân viên');
+                ->with('error', 'Không tìm thấy nhân viên');
         }
         $data = $this->getListData();
         $data['employees'] = $employees;
@@ -102,12 +102,12 @@ class NhanVienController extends BaseController
         $id =  $this->request->getPost('MaNV');
         if (!$this->isValidId($id)) {
             return redirect()->to(base_url('nhan-vien'))
-                ->with('errors', 'Mã nhân viên không hợp lệ');
+                ->with('error', 'Mã nhân viên không hợp lệ');
         }
         $employeesEdit = $this->nhanVienModel->find($id);
         if (!$employeesEdit) {
             return redirect()->to(base_url('nhan-vien'))
-                ->with('errors', 'Không tìm thấy nhân viên');
+                ->with('error', 'Không tìm thấy nhân viên');
         }
         $data = $this->getListData();
         $data['employeesEdit'] = $employeesEdit;
@@ -118,12 +118,12 @@ class NhanVienController extends BaseController
     {
         if (!$this->isValidId($id)) {
             return redirect()->to(base_url('nhan-vien'))
-                ->with('errors', 'Mã nhân viên không hợp lệ');
+                ->with('error', 'Mã nhân viên không hợp lệ');
         }
         $employees = $this->nhanVienModel->find($id);
         if (!$employees) {
             return redirect()->to(base_url('nhan-vien'))
-                ->with('errors', 'Không tìm thấy nhân viên');
+                ->with('error', 'Không tìm thấy nhân viên');
         }
         $data = $this->request->getPost() ?? [];
         foreach ($data as $key => $value) {
@@ -166,19 +166,19 @@ class NhanVienController extends BaseController
             $db->transRollback();
 
             return redirect()->to(base_url('nhan-vien'))
-                ->with('errors', 'Có lỗi xảy ra khi cập nhật nhân viên');
+                ->with('error', 'Có lỗi xảy ra khi cập nhật nhân viên');
         }
     }
     public function delete($id)
     {
         if (!$this->isValidId($id)) {
             return redirect()->to(base_url('nhan-vien'))
-                ->with('errors', 'Mã nhân viên không hợp lệ');
+                ->with('error', 'Mã nhân viên không hợp lệ');
         }
         $employees = $this->nhanVienModel->find($id);
         if (!$employees) {
             return redirect()->to(base_url('nhan-vien'))
-                ->with('errors', 'Không tìm thấy nhân viên');
+                ->with('error', 'Không tìm thấy nhân viên');
         }
         $db = \Config\Database::connect();
         $db->transBegin();
@@ -206,7 +206,7 @@ class NhanVienController extends BaseController
             $db->transRollback();
 
             return redirect()->to(base_url('nhan-vien'))
-                ->with('errors', 'Có lỗi xảy ra khi xóa nhân viên');
+                ->with('error', 'Có lỗi xảy ra khi xóa nhân viên');
         }
     }
     // ham dung chung                                                         
