@@ -198,19 +198,19 @@ class BaoTriController extends BaseController
     {
         if (!$this->isValidId($id)) {
             return redirect()->to(base_url('bao-tri'))
-                ->with('errors', 'Mã phiếu bảo trì không hợp lệ.');
+                ->with('error', 'Mã phiếu bảo trì không hợp lệ.');
         }
 
         $baoTri = $this->baoTriModel->find($id);
 
         if (!$baoTri) {
             return redirect()->to(base_url('bao-tri'))
-                ->with('errors', 'Không tìm thấy phiếu bảo trì.');
+                ->with('error', 'Không tìm thấy phiếu bảo trì.');
         }
 
         if ($baoTri['TrangThai'] !== 'cho_xu_ly') {
             return redirect()->to(base_url('bao-tri'))
-                ->with('errors', 'Chỉ được hủy phiếu đang chờ xử lý.');
+                ->with('error', 'Chỉ được hủy phiếu đang chờ xử lý.');
         }
 
         $db = \Config\Database::connect();
@@ -230,7 +230,7 @@ class BaoTriController extends BaseController
             $db->transRollback();
 
             return redirect()->to(base_url('bao-tri'))
-                ->with('errors', 'Hủy phiếu bảo trì thất bại.');
+                ->with('error', 'Hủy phiếu bảo trì thất bại.');
         }
 
         $db->transCommit();
