@@ -133,23 +133,8 @@
                             type="button"
                             class="btn btn-sm btn-info"
                             data-bs-toggle="modal"
-                            data-bs-target="#detailMaintenanceModal"
-
-                            data-ma="<?= esc($item['MaBaoTri']) ?>"
-                            data-mataisan="<?= esc($item['MaTaiSan']) ?>"
-                            data-tenthietbi="<?= esc($item['TenThietBi']) ?>"
-                            data-loai="<?= esc($item['LoaiBaoTri']) ?>"
-                            data-ngay="<?= esc($item['NgayBaoTri']) ?>"
-                            data-noidung="<?= esc($item['NoiDung'] ?? '') ?>"
-                            data-nguoibao="<?= esc($item['TenNguoiBaoHong'] ?? '') ?>"
-                            data-nguoixuly="<?= esc($item['TenNguoiXuLy'] ?? '') ?>"
-                            data-trangthai="<?= esc($item['TrangThai']) ?>"
-                            data-ngayhoanthanh="<?= esc($item['NgayHoanThanh'] ?? '') ?>"
-                            data-chiphi="<?= esc($item['ChiPhi'] ?? '') ?>"
-                            data-ketqua="<?= esc($item['KetQua'] ?? '') ?>"
-
+                            data-bs-target="#detailMaintenanceModal<?= esc($item['MaBaoTri']) ?>"
                             title="Chi tiết">
-
                             <i class="bi bi-eye"></i>
                           </button>
 
@@ -271,26 +256,10 @@
                             type="button"
                             class="btn btn-sm btn-info"
                             data-bs-toggle="modal"
-                            data-bs-target="#detailMaintenanceModal"
-
-                            data-ma="<?= esc($item['MaBaoTri']) ?>"
-                            data-mataisan="<?= esc($item['MaTaiSan']) ?>"
-                            data-tenthietbi="<?= esc($item['TenThietBi']) ?>"
-                            data-loai="<?= esc($item['LoaiBaoTri']) ?>"
-                            data-ngay="<?= esc($item['NgayBaoTri']) ?>"
-                            data-noidung="<?= esc($item['NoiDung'] ?? '') ?>"
-                            data-nguoibao="<?= esc($item['TenNguoiBaoHong'] ?? '') ?>"
-                            data-nguoixuly="<?= esc($item['TenNguoiXuLy'] ?? '') ?>"
-                            data-trangthai="<?= esc($item['TrangThai']) ?>"
-                            data-ngayhoanthanh="<?= esc($item['NgayHoanThanh'] ?? '') ?>"
-                            data-chiphi="<?= esc($item['ChiPhi'] ?? '') ?>"
-                            data-ketqua="<?= esc($item['KetQua'] ?? '') ?>"
-
+                            data-bs-target="#detailMaintenanceModal<?= esc($item['MaBaoTri']) ?>"
                             title="Chi tiết">
-
                             <i class="bi bi-eye"></i>
                           </button>
-
                           <button
                             type="button"
                             class="btn btn-sm btn-success"
@@ -355,28 +324,43 @@
   </div>
 </div>
 <!-- MODAL CHI TIẾT BẢO TRÌ -->
-<div class="modal fade" id="detailMaintenanceModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+<?php
+$tatCaPhieuBaoTri = array_merge(
+  $baoTriChoXuLy ?? [],
+  $baoTriDangXuLy ?? []
+);
+?>
 
-    <div class="modal-content">
+<?php foreach ($tatCaPhieuBaoTri as $item): ?>
 
-      <div class="modal-header">
-        <h5 class="modal-title fw-bold">
-          <i class="bi bi-eye me-2"></i>
-          Chi tiết phiếu bảo trì
-        </h5>
+  <div
+    class="modal fade"
+    id="detailMaintenanceModal<?= esc($item['MaBaoTri']) ?>"
+    tabindex="-1"
+    aria-hidden="true">
 
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">
+            <i class="bi bi-eye me-2"></i>
+            Chi tiết phiếu bảo trì
+          </h5>
+
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <?= $this->setData(['item' => $item])
+            ->include('bao_tri/modals/chitiet_xuly') ?>
+        </div>
+
       </div>
-
-      <div class="modal-body">
-        <?= $this->include('bao_tri/modals/chitiet_xuly') ?>
-      </div>
-
     </div>
-
   </div>
-</div>
+
+<?php endforeach; ?>
 <!-- Modal xác nhận hủy phiếu -->
 <div class="modal fade" id="cancelMaintenanceModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
