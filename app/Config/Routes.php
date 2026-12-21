@@ -19,6 +19,8 @@ $routes->post('thiet-bi/edit', 'ThietBiController::edit');
 $routes->post('thiet-bi/update/(:num)', 'ThietBiController::update/$1');
 $routes->post('thiet-bi/delete/(:num)', 'ThietBiController::delete/$1');
 
+$routes->get('thiet-bi/filter', 'ThietBiController::filter');
+
 // danh mục
 $routes->post('danh-muc/store', 'DanhMucController::store');
 $routes->get('danh-muc/detail/(:num)', 'DanhMucController::detail/$1');

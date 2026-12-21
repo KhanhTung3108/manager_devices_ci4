@@ -31,12 +31,186 @@ class ThietBiController extends BaseController
         ];
 
         $data = $this->getListData($filters);
-
+        $data['errorsCreate'] = session()->getFlashdata('errorsCreate');
+        $data['errorsEdit'] = session()->getFlashdata('errorsEdit');
         $data['deviceEdit'] = session()->getFlashdata('deviceEdit');
+        $data['showCreateModal'] = session()->getFlashdata('showCreateModal') ?? false;
         $data['showEditModal'] = session()->getFlashdata('showEditModal') ?? false;
 
         return view('thiet_bi/index', $data);
     }
+    public function filter()
+    {
+        $filters = [
+            'keyword'  => trim($this->request->getGet('keyword') ?? ''),
+            'category' => trim($this->request->getGet('category') ?? ''),
+            'status'   => trim($this->request->getGet('status') ?? ''),
+            'supplier' => trim($this->request->getGet('supplier') ?? ''),
+            'brand'    => trim($this->request->getGet('brand') ?? ''),
+        ];
+
+        $data = $this->getListData($filters);
+
+        return $this->response->setJSON([
+            'success' => true,
+            'devices' => $data['thietBi'],
+            'pager'   => $data['pager']->links('default', 'bootstrap_custom'),
+        ]);
+    }
+    public function store()
+    {
+        $data = $this->normalizeData($this->request->getPost());
+
+        // Không nhận mã thiết bị và trạng thái từ form
+        unset($data['MaTB'], $data['TrangThai']);
+
+        // Trạng thái mặc định
+        $data['TrangThai'] = 'co_san';
+
+        // Kiểm tra điều kiện ngày
+        $errors = $this->kiemTraNgay($data);
+
+        if (!empty($errors)) {
+            return redirect()->to(base_url('thiet-bi'))
+                ->withInput()
+                ->with('errorsCreate', $errors)
+                ->with('showCreateModal', true);
+        }
+
+        // Thiết lập validation cho thêm mới
+        $this->thietBiModel->setRulesForInsert();
+
+        if (!$this->thietBiModel->insert($data)) {
+            return redirect()->to(base_url('thiet-bi'))
+                ->withInput()
+                ->with('errorsCreate', $this->thietBiModel->errors())
+                ->with('showCreateModal', true);
+        }
+
+        return redirect()->to(base_url('thiet-bi'))
+            ->with('success', 'Thêm thiết bị thành công!');
+    }
+
+    public function detail($id)
+    {
+        if (!$this->isValidId($id)) {
+            return redirect()->to(base_url('thiet-bi'))
+                ->with('error', 'Mã thiết bị không hợp lệ!');
+        }
+
+        $device = $this->thietBiModel
+            ->select('thietbi.*, danhmuc.TenDanhMuc, nhacungcap.TenNCC')
+            ->join('danhmuc', 'danhmuc.MaDanhMuc = thietbi.MaDanhMuc')
+            ->join('nhacungcap', 'nhacungcap.MaNCC = thietbi.MaNCC', 'left')
+            ->find($id);
+
+        if (!$device) {
+            return redirect()->to(base_url('thiet-bi'))
+                ->with('error', 'Không tìm thấy thiết bị!');
+        }
+
+        $data = $this->getListData();
+        $data['device'] = $device;
+
+        return view('thiet_bi/index', $data);
+    }
+
+    public function edit()
+    {
+        $id = $this->request->getPost('MaTB');
+
+        if (!$this->isValidId($id)) {
+            return redirect()->to(base_url('thiet-bi'))
+                ->with('error', 'Mã thiết bị không hợp lệ!');
+        }
+
+        $deviceEdit = $this->thietBiModel->find($id);
+
+        if (!$deviceEdit) {
+            return redirect()->to(base_url('thiet-bi'))
+                ->with('error', 'Không tìm thấy thiết bị!');
+        }
+
+        $data = $this->getListData();
+
+        $data['deviceEdit'] = $deviceEdit;
+        $data['showEditModal'] = true;
+
+        return redirect()->to(base_url('thiet-bi'))
+            ->with('deviceEdit', $deviceEdit)
+            ->with('showEditModal', true);
+    }
+
+
+    public function update($id)
+    {
+        if (!$this->isValidId($id)) {
+            return redirect()->to(base_url('thiet-bi'))
+                ->with('error', 'Mã thiết bị không hợp lệ!');
+        }
+
+        $device = $this->thietBiModel->find($id);
+
+        if (!$device) {
+            return redirect()->to(base_url('thiet-bi'))
+                ->with('error', 'Không tìm thấy thiết bị!');
+        }
+
+        $data = $this->normalizeData($this->request->getPost());
+
+        // Không nhận mã chính và trạng thái từ form
+        unset($data['MaTB'], $data['TrangThai']);
+
+        // Giữ nguyên mã tài sản hiện tại
+        $data['MaTaiSan'] = $device['MaTaiSan'];
+
+        // Kiểm tra điều kiện ngày
+        $errors = $this->kiemTraNgay($data);
+
+        if (!empty($errors)) {
+            return redirect()->to(base_url('thiet-bi'))
+                ->with('errorsEdit', $errors)
+                ->with('deviceEdit', array_merge($device, $data))
+                ->with('showEditModal', true);
+        }
+
+        // Thiết lập validation cho cập nhật
+        $this->thietBiModel->setRulesForUpdate((int) $id);
+
+        if (!$this->thietBiModel->update($id, $data)) {
+            return redirect()->to(base_url('thiet-bi'))
+                ->with('errorsEdit', $this->thietBiModel->errors())
+                ->with('deviceEdit', array_merge($device, $data))
+                ->with('showEditModal', true);
+        }
+
+        return redirect()->to(base_url('thiet-bi'))
+            ->with('success', 'Cập nhật thiết bị thành công!');
+    }
+
+    public function delete($id)
+    {
+        if (!$this->isValidId($id)) {
+            return redirect()->to(base_url('thiet-bi'))
+                ->with('error', 'Mã thiết bị không hợp lệ!');
+        }
+
+        $device = $this->thietBiModel->find($id);
+
+        if (!$device) {
+            return redirect()->to(base_url('thiet-bi'))
+                ->with('error', 'Không tìm thấy thiết bị!');
+        }
+
+        if (!$this->thietBiModel->delete($id)) {
+            return redirect()->to(base_url('thiet-bi'))
+                ->with('error', 'Xóa thiết bị thất bại!');
+        }
+
+        return redirect()->to(base_url('thiet-bi'))
+            ->with('success', 'Xóa thiết bị thành công!');
+    }
+    // hàm dùng chung
     private function getListData(array $filters = []): array
     {
         $defaultFilters = [
@@ -151,158 +325,5 @@ class ThietBiController extends BaseController
     private function isValidId($id): bool
     {
         return ctype_digit((string) $id) && (int) $id > 0;
-    }
-    public function store()
-    {
-        $data = $this->normalizeData($this->request->getPost());
-
-        // Không nhận mã thiết bị và trạng thái từ form
-        unset($data['MaTB'], $data['TrangThai']);
-
-        // Trạng thái mặc định
-        $data['TrangThai'] = 'co_san';
-
-        // Kiểm tra điều kiện ngày
-        $errors = $this->kiemTraNgay($data);
-
-        if (!empty($errors)) {
-            return redirect()->to(base_url('thiet-bi'))
-                ->withInput()
-                ->with('errors', $errors)
-                ->with('showCreateModal', true);
-        }
-
-        // Thiết lập validation cho thêm mới
-        $this->thietBiModel->setRulesForInsert();
-
-        if (!$this->thietBiModel->insert($data)) {
-            return redirect()->to(base_url('thiet-bi'))
-                ->withInput()
-                ->with('errors', $this->thietBiModel->errors())
-                ->with('showCreateModal', true);
-        }
-
-        return redirect()->to(base_url('thiet-bi'))
-            ->with('success', 'Thêm thiết bị thành công!');
-    }
-
-    public function detail($id)
-    {
-        if (!$this->isValidId($id)) {
-            return redirect()->to(base_url('thiet-bi'))
-                ->with('error', 'Mã thiết bị không hợp lệ!');
-        }
-
-        $device = $this->thietBiModel
-            ->select('thietbi.*, danhmuc.TenDanhMuc, nhacungcap.TenNCC')
-            ->join('danhmuc', 'danhmuc.MaDanhMuc = thietbi.MaDanhMuc')
-            ->join('nhacungcap', 'nhacungcap.MaNCC = thietbi.MaNCC', 'left')
-            ->find($id);
-
-        if (!$device) {
-            return redirect()->to(base_url('thiet-bi'))
-                ->with('error', 'Không tìm thấy thiết bị!');
-        }
-
-        $data = $this->getListData();
-        $data['device'] = $device;
-
-        return view('thiet_bi/index', $data);
-    }
-    
-    public function edit()
-    {
-        $id = $this->request->getPost('MaTB');
-
-        if (!$this->isValidId($id)) {
-            return redirect()->to(base_url('thiet-bi'))
-                ->with('error', 'Mã thiết bị không hợp lệ!');
-        }
-
-        $deviceEdit = $this->thietBiModel->find($id);
-
-        if (!$deviceEdit) {
-            return redirect()->to(base_url('thiet-bi'))
-                ->with('error', 'Không tìm thấy thiết bị!');
-        }
-
-        $data = $this->getListData();
-
-        $data['deviceEdit'] = $deviceEdit;
-        $data['showEditModal'] = true;
-
-        return view('thiet_bi/index', $data);
-    }
-
-
-    public function update($id)
-    {
-        if (!$this->isValidId($id)) {
-            return redirect()->to(base_url('thiet-bi'))
-                ->with('error', 'Mã thiết bị không hợp lệ!');
-        }
-
-        $device = $this->thietBiModel->find($id);
-
-        if (!$device) {
-            return redirect()->to(base_url('thiet-bi'))
-                ->with('error', 'Không tìm thấy thiết bị!');
-        }
-
-        $data = $this->normalizeData($this->request->getPost());
-
-        // Không nhận mã chính và trạng thái từ form
-        unset($data['MaTB'], $data['TrangThai']);
-
-        // Giữ nguyên mã tài sản hiện tại
-        $data['MaTaiSan'] = $device['MaTaiSan'];
-
-        // Kiểm tra điều kiện ngày
-        $errors = $this->kiemTraNgay($data);
-
-        if (!empty($errors)) {
-            return redirect()->to(base_url('thiet-bi'))
-                ->withInput()
-                ->with('errors', $errors)
-                ->with('deviceEdit', array_merge($device, $data))
-                ->with('showEditModal', true);
-        }
-
-        // Thiết lập validation cho cập nhật
-        $this->thietBiModel->setRulesForUpdate((int) $id);
-
-        if (!$this->thietBiModel->update($id, $data)) {
-            return redirect()->to(base_url('thiet-bi'))
-                ->withInput()
-                ->with('errors', $this->thietBiModel->errors())
-                ->with('deviceEdit', array_merge($device, $data))
-                ->with('showEditModal', true);
-        }
-
-        return redirect()->to(base_url('thiet-bi'))
-            ->with('success', 'Cập nhật thiết bị thành công!');
-    }
-
-    public function delete($id)
-    {
-        if (!$this->isValidId($id)) {
-            return redirect()->to(base_url('thiet-bi'))
-                ->with('error', 'Mã thiết bị không hợp lệ!');
-        }
-
-        $device = $this->thietBiModel->find($id);
-
-        if (!$device) {
-            return redirect()->to(base_url('thiet-bi'))
-                ->with('error', 'Không tìm thấy thiết bị!');
-        }
-
-        if (!$this->thietBiModel->delete($id)) {
-            return redirect()->to(base_url('thiet-bi'))
-                ->with('error', 'Xóa thiết bị thất bại!');
-        }
-
-        return redirect()->to(base_url('thiet-bi'))
-            ->with('success', 'Xóa thiết bị thành công!');
     }
 }

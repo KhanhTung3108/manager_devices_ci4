@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @var array $deviceEdit
  * @var array $danhMuc
@@ -7,14 +8,14 @@
 ?>
 <?php if (!empty($deviceEdit)): ?>
   <?php
-  $errors = session()->getFlashdata('errors') ?? [];
+  $errors = $errorsEdit ?? [];
 
-  // Ưu tiên dữ liệu người dùng vừa nhập, nếu không có thì lấy dữ liệu thiết bị
+  // Lấy dữ liệu từ thiết bị hoặc dữ liệu đã nhập khi cập nhật thất bại
   $getValue = function ($field) use ($deviceEdit) {
-    return old($field, $deviceEdit[$field] ?? '');
+    return $deviceEdit[$field] ?? '';
   };
 
-?>
+  ?>
   <form action="<?= base_url('thiet-bi/update/' . $deviceEdit['MaTB']) ?>"
     method="POST"
     id="editDeviceForm">
@@ -190,7 +191,7 @@
             <?php endif; ?>
           </div>
 
-      
+
           <!-- Mô tả -->
           <div class="col-md-12">
             <label for="editMoTa" class="form-label">

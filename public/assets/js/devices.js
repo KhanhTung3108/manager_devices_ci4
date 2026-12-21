@@ -62,4 +62,169 @@ document.addEventListener("DOMContentLoaded", function () {
       bootstrap.Modal.getOrCreateInstance(modal).show();
     }
   }
+
+  // AJAX
+  const filterForm = document.getElementById("filterDeviceForm");
+  const tableBody = document.getElementById("deviceTableBody");
+  const pagination = document.getElementById("devicePagination");
+
+  function loadDevices(page = 1) {
+    if (!filterForm || !tableBody || !pagination) return;
+
+    const formData = new FormData(filterForm);
+    const params = new URLSearchParams(formData);
+    params.set("page", page);
+    fetch(`${window.devicePage.filterUrl}?${params.toString()}`, {
+      headers: {
+        "X-Requested-With": "XMLHttpRequest",
+      },
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Không thể tải danh sách thiết bị");
+        }
+        return response.json();
+      })
+      .then((result) => {
+        if (!result.success) {
+          throw new Error("Lọc thiết bị thất bại.");
+        }
+        tableBody.innerHTML = renderDevices(result.devices);
+        pagination.innerHTML = result.pager;
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  }
+  window.loadDevices = loadDevices;
+  loadDevices();
+
+  // xử lý lọc
+  const selectFilter = ["category", "status", "supplier"];
+
+  selectFilter.forEach((id) => {
+    const select = document.getElementById(id);
+    if (select) {
+      select.addEventListener("change", function () {
+        loadDevices(1);
+      });
+    }
+  });
+  // xử lý tìm kiếm
+  const textFilters = ["keyword", "brand"];
+
+  let searchTimer;
+
+  textFilters.forEach((id) => {
+    const input = document.getElementById(id);
+
+    if (input) {
+      input.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+
+        searchTimer = setTimeout(() => {
+          loadDevices(1);
+        }, 400);
+      });
+    }
+  });
+
+  const clearFilters = document.getElementById("clearDeviceFilters");
+
+  if (clearFilters) {
+    clearFilters.addEventListener("click", function (event) {
+      event.preventDefault();
+
+      filterForm.reset();
+
+      loadDevices(1);
+    });
+  }
 });
+
+function renderDevices(devices) {
+  // Kiểm tra danh sách thiết bị
+  if (devices.length === 0) {
+    return `
+            <tr>
+                <td colspan="9" class="text-center text-muted py-4">
+                    Chưa có dữ liệu thiết bị
+                </td>
+            </tr>
+        `;
+  }
+
+  // Duyệt danh sách thiết bị
+  return devices
+    .map((tb, index) => {
+      // Trạng thái thiết bị
+      const trangThai = {
+        co_san: ["Có sẵn", "success"],
+        bao_tri: ["Bảo trì", "warning"],
+      };
+
+      const status = trangThai[tb.TrangThai] || ["Không xác định", "secondary"];
+
+      // Định dạng ngày mua
+      const ngayMua = tb.NgayMua
+        ? new Date(tb.NgayMua).toLocaleDateString("vi-VN")
+        : "Chưa cập nhật";
+
+      return `
+            <tr>
+                <td>${index + 1}</td>
+
+                <td>${tb.MaTaiSan}</td>
+
+                <td>${tb.TenThietBi}</td>
+
+                <td>${tb.TenDanhMuc}</td>
+
+                <td>${tb.ThuongHieu || ""}</td>
+
+                <td>${tb.TenNCC || "Chưa có"}</td>
+
+                <td>${ngayMua}</td>
+
+                <td>
+                    <span class="badge text-bg-${status[1]}">
+                        ${status[0]}
+                    </span>
+                </td>
+
+                <td>
+                    <a href="${window.devicePage.detailUrl}/${tb.MaTB}"
+                        class="btn btn-info btn-sm"
+                        title="Xem chi tiết">
+                        <i class="bi bi-eye"></i>
+                    </a>
+
+                    <form action="${window.devicePage.editUrl}"
+                        method="POST"
+                        class="d-inline">
+
+                        <input type="hidden" name="MaTB" value="${tb.MaTB}">
+
+                        <input type="hidden" name="${window.devicePage.csrfName}"
+                            value="${window.devicePage.csrfHash}">
+
+                        <button type="submit" class="btn btn-warning btn-sm" title="Chỉnh sửa">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                    </form>
+
+                    <button type="button"
+                        class="btn btn-danger btn-sm"
+                        title="Xóa"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteDeviceModal"
+                        data-id="${tb.MaTB}"
+                        data-name="${tb.TenThietBi}">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    })
+    .join("");
+}

@@ -6,7 +6,7 @@
  * @var array $errors
  */
 
-$errors = session()->getFlashdata('errors') ?? [];
+$errors = $errorsCreate ?? [];
 
 ?>
 
@@ -183,7 +183,7 @@ $errors = session()->getFlashdata('errors') ?? [];
           <?php endif; ?>
         </div>
 
-  
+
         <!-- Mô tả -->
         <div class="col-md-12">
           <label for="MoTa" class="form-label">

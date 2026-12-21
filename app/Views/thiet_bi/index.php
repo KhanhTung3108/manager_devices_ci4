@@ -53,13 +53,13 @@ use Config\Pager;
               </h5>
 
               <a href="<?= base_url('thiet-bi') ?>"
+                id="clearDeviceFilters"
                 class="text-decoration-none small">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>
                 Xóa bộ lọc
               </a>
             </div>
 
-            <form action="<?= base_url('thiet-bi') ?>" method="GET">
+            <form id="filterDeviceForm" action="<?= base_url('thiet-bi') ?>" method="GET">
               <div class="row g-2 align-items-end">
 
                 <div class="col-xl-3 col-md-6">
@@ -117,12 +117,12 @@ use Config\Pager;
                     placeholder="Nhập thương hiệu">
                 </div>
 
-                <div class="col-xl-1 col-md-6">
+                <!-- <div class="col-xl-1 col-md-6">
                   <button type="submit" class="btn btn-primary w-100">
                     <i class="bi bi-search"></i>
                     <span class="d-xl-none ms-1">Tìm</span>
                   </button>
-                </div>
+                </div> -->
 
               </div>
             </form>
@@ -147,89 +147,17 @@ use Config\Pager;
             </tr>
           </thead>
 
-          <tbody>
-            <?php if (!empty($thietBi)): ?>
+          <tbody id="deviceTableBody">
 
-              <?php foreach ($thietBi as $index => $tb): ?>
-
-                <tr>
-                  <td><?= $index + 1 ?></td>
-
-                  <td><?= esc($tb['MaTaiSan']) ?></td>
-
-                  <td><?= esc($tb['TenThietBi']) ?></td>
-
-                  <td><?= esc($tb['TenDanhMuc']) ?></td>
-
-                  <td><?= esc($tb['ThuongHieu'] ?? '') ?></td>
-
-                  <td><?= esc($tb['TenNCC'] ?? 'Chưa có') ?></td>
-
-                  <td>
-                    <?= !empty($tb['NgayMua']) ? date('d/m/Y', strtotime($tb['NgayMua'])) : 'Chưa cập nhật' ?>
-                  </td>
-
-                  <td>
-                    <?php
-                    $trangThai = [
-                      'co_san'       => ['Có sẵn', 'success'],
-                      'bao_tri'      => ['Bảo trì', 'warning'],
-                    ];
-
-                    $status = $trangThai[$tb['TrangThai']] ?? ['Không xác định', 'secondary']; ?>
-
-                    <span class="badge text-bg-<?= $status[1] ?>">
-                      <?= $status[0] ?>
-                    </span>
-                  </td>
-
-                  <td>
-                    <a href="<?= base_url('thiet-bi/detail/' . $tb['MaTB']) ?>"
-                      class="btn btn-info btn-sm"
-                      title="Xem chi tiết">
-                      <i class="bi bi-eye"></i>
-                    </a>
-
-                    <form action="<?= base_url('thiet-bi/edit') ?>" method="POST" class="d-inline">
-                      <?= csrf_field() ?>
-
-                      <input type="hidden" name="MaTB" value="<?= $tb['MaTB'] ?>">
-
-                      <button type="submit" class="btn btn-warning btn-sm" title="Chỉnh sửa">
-                        <i class="bi bi-pencil-square"></i>
-                      </button>
-                    </form>
-
-                    <button type="button"
-                      class="btn btn-danger btn-sm"
-                      title="Xóa"
-                      data-bs-toggle="modal"
-                      data-bs-target="#deleteDeviceModal"
-                      data-id="<?= esc($tb['MaTB']) ?>"
-                      data-name="<?= esc($tb['TenThietBi']) ?>">
-                      <i class="bi bi-trash"></i>
-                    </button>
-                  </td>
-                </tr>
-
-              <?php endforeach; ?>
-
-            <?php else: ?>
-
-              <tr>
-                <td colspan="9" class="text-center text-muted py-4">
-                  Chưa có dữ liệu thiết bị
-                </td>
-              </tr>
-
-            <?php endif; ?>
           </tbody>
         </table>
 
         <!-- Phân trang -->
-        <?php if ($pager->getPageCount() >= 1): ?>
-          <?= $pager->setPath('thiet-bi')->links('default', 'bootstrap_custom') ?>
-        <?php endif; ?>
+        <div id="devicePagination">
+          <?php if ($pager->getPageCount() >= 1): ?>
+            <?= $pager->setPath('thiet-bi')->links('default', 'bootstrap_custom') ?>
+          <?php endif; ?>
+        </div>
         <!-- Modal thêm thiết bị -->
         <div class="modal fade" id="createDeviceModal" tabindex="-1"
           aria-labelledby="createDeviceModalLabel" aria-hidden="true">
@@ -349,7 +277,14 @@ use Config\Pager;
           window.devicePage = {
             openCreate: <?= session()->getFlashdata('showCreateModal') ? 'true' : 'false' ?>,
             openDetail: <?= !empty($device) ? 'true' : 'false' ?>,
-            openEdit: <?= !empty($showEditModal) ? 'true' : 'false' ?>
+            openEdit: <?= !empty($showEditModal) ? 'true' : 'false' ?>,
+
+            filterUrl: "<?= base_url('thiet-bi/filter') ?>",
+            detailUrl: "<?= base_url('thiet-bi/detail') ?>",
+            editUrl: "<?= base_url('thiet-bi/edit') ?>",
+
+            csrfName: "<?= csrf_token() ?>",
+            csrfHash: "<?= csrf_hash() ?>"
           };
         </script>
         <script src="<?= base_url('assets/js/devices.js') ?>"></script>
