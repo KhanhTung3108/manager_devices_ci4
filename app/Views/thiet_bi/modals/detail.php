@@ -13,7 +13,28 @@
 
     <div class="card-body">
       <div class="row g-3">
+        <div class="col-md-12">
+          <label class="form-label">Hình ảnh thiết bị</label>
 
+          <?php if (!empty($device['HinhAnh'])): ?>
+            <div class="mt-2">
+              <img
+                src="<?= base_url($device['HinhAnh']) ?>"
+                alt="Ảnh thiết bị"
+                class="img-thumbnail d-block mx-auto"
+                style="
+                    max-width: 300px;
+                    max-height: 250px;
+                    object-fit: contain;
+                ">
+            </div>
+          <?php else: ?>
+            <div class="text-muted border rounded p-3 text-center">
+              <i class="bi bi-image fs-3 d-block mb-2"></i>
+              Chưa có hình ảnh thiết bị.
+            </div>
+          <?php endif; ?>
+        </div>
         <div class="col-md-6">
           <label class="form-label">Mã Thiết Bị</label>
           <input class="form-control"

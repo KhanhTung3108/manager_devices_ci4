@@ -138,6 +138,7 @@ use Config\Pager;
               <th>STT</th>
               <th>Mã thiết bị</th>
               <th>Tên thiết bị</th>
+              <th>Hình ảnh</th>
               <th>Danh mục</th>
               <th>Thương hiệu</th>
               <th>Nhà cung cấp</th>
@@ -275,6 +276,7 @@ use Config\Pager;
 
         <script>
           window.devicePage = {
+            baseUrl: "<?= base_url() ?>",
             openCreate: <?= session()->getFlashdata('showCreateModal') ? 'true' : 'false' ?>,
             openDetail: <?= !empty($device) ? 'true' : 'false' ?>,
             openEdit: <?= !empty($showEditModal) ? 'true' : 'false' ?>,

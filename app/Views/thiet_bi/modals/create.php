@@ -10,9 +10,7 @@ $errors = $errorsCreate ?? [];
 
 ?>
 
-<form action="<?= base_url('thiet-bi/store') ?>"
-  method="POST"
-  id="createDeviceForm">
+<form action="<?= base_url('thiet-bi/store') ?>" method="POST" enctype="multipart/form-data" id="createDeviceForm">
 
   <?= csrf_field() ?>
 
@@ -204,9 +202,43 @@ $errors = $errorsCreate ?? [];
           <?php endif; ?>
         </div>
 
+        <!-- Hình ảnh thiết bị -->
+        <div class="col-md-12">
+          <label for="HinhAnh" class="form-label">
+            Hình Ảnh Thiết Bị
+          </label>
+
+          <input type="file"
+            class="form-control <?= isset($errors['HinhAnh']) ? 'is-invalid' : '' ?>"
+            id="HinhAnh"
+            name="HinhAnh"
+            accept="image/jpeg,image/png,image/webp">
+
+          <small class="text-muted">
+            Chỉ chấp nhận JPG, PNG, WEBP. Dung lượng tối đa 5MB.
+          </small>
+
+          <?php if (isset($errors['HinhAnh'])): ?>
+            <div class="invalid-feedback">
+              <?= esc($errors['HinhAnh']) ?>
+            </div>
+          <?php endif; ?>
+
+          <!-- Xem trước ảnh -->
+          <div class="mt-3">
+            <img id="previewDeviceImage"
+              src=""
+              alt="Ảnh xem trước"
+              class="img-thumbnail d-none"
+              style="max-width: 200px; max-height: 200px; object-fit: contain;">
+          </div>
+        </div>
+
+
       </div>
     </div>
   </div>
+
 
   <!-- THÔNG TIN MUA HÀNG -->
   <div class="card mb-3">

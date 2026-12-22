@@ -63,6 +63,47 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  // xem truoc anh khi them
+  const imageInput = document.getElementById("HinhAnh");
+  const imagePreview = document.getElementById("previewDeviceImage");
+
+  if (imageInput && imagePreview) {
+    imageInput.addEventListener("change", function () {
+      const file = this.files[0];
+
+      if (!file) {
+        imagePreview.src = "";
+        imagePreview.classList.add("d-none");
+        return;
+      }
+
+      const imageUrl = URL.createObjectURL(file);
+
+      imagePreview.src = imageUrl;
+      imagePreview.classList.remove("d-none");
+    });
+  }
+  // xem truoc anh khi chinh sua
+  const editImageInput = document.getElementById("editHinhAnh");
+  const editImagePreview = document.getElementById("previewDeviceImageEdit");
+
+  if (editImageInput && editImagePreview) {
+    editImageInput.addEventListener("change", function () {
+      const file = this.files[0];
+
+      if (!file) {
+        editImagePreview.src = "";
+        editImagePreview.classList.add("d-none");
+        return;
+      }
+
+      const imageUrl = URL.createObjectURL(file);
+
+      editImagePreview.src = imageUrl;
+      editImagePreview.classList.remove("d-none");
+    });
+  }
+
   // AJAX
   const filterForm = document.getElementById("filterDeviceForm");
   const tableBody = document.getElementById("deviceTableBody");
@@ -147,7 +188,7 @@ function renderDevices(devices) {
   if (devices.length === 0) {
     return `
             <tr>
-                <td colspan="9" class="text-center text-muted py-4">
+                <td colspan="10" class="text-center text-muted py-4">
                     Chưa có dữ liệu thiết bị
                 </td>
             </tr>
@@ -170,6 +211,13 @@ function renderDevices(devices) {
         ? new Date(tb.NgayMua).toLocaleDateString("vi-VN")
         : "Chưa cập nhật";
 
+      const hinhAnh = tb.HinhAnh
+        ? `<img src="${window.devicePage.baseUrl}${tb.HinhAnh}"
+            alt="Ảnh thiết bị"
+            class="img-thumbnail"
+            style="width: 60px; height: 60px; object-fit: cover;">`
+        : `<span class="text-muted">Chưa có ảnh</span>`;
+
       return `
             <tr>
                 <td>${index + 1}</td>
@@ -177,6 +225,8 @@ function renderDevices(devices) {
                 <td>${tb.MaTaiSan}</td>
 
                 <td>${tb.TenThietBi}</td>
+
+                <td>${hinhAnh}</td>
 
                 <td>${tb.TenDanhMuc}</td>
 

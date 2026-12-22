@@ -18,6 +18,7 @@
   ?>
   <form action="<?= base_url('thiet-bi/update/' . $deviceEdit['MaTB']) ?>"
     method="POST"
+    enctype="multipart/form-data"
     id="editDeviceForm">
 
     <?= csrf_field() ?>
@@ -210,6 +211,56 @@
                 <?= esc($errors['MoTa']) ?>
               </div>
             <?php endif; ?>
+          </div>
+
+          <!-- Hình ảnh thiết bị -->
+          <div class="col-md-12">
+            <label for="editHinhAnh" class="form-label">
+              Hình Ảnh Thiết Bị
+            </label>
+
+            <input type="file"
+              class="form-control <?= isset($errors['HinhAnh']) ? 'is-invalid' : '' ?>"
+              id="editHinhAnh"
+              name="HinhAnh"
+              accept="image/jpeg,image/png,image/webp">
+
+            <small class="text-muted">
+              Chỉ chấp nhận JPG, PNG, WEBP. Dung lượng tối đa 5MB.
+            </small>
+
+            <?php if (isset($errors['HinhAnh'])): ?>
+              <div class="invalid-feedback">
+                <?= esc($errors['HinhAnh']) ?>
+              </div>
+            <?php endif; ?>
+
+            <!-- Ảnh hiện tại -->
+            <div class="mt-3">
+              <p class="mb-2">Ảnh hiện tại:</p>
+
+              <?php if (!empty($deviceEdit['HinhAnh'])): ?>
+                <img
+                  src="<?= base_url($deviceEdit['HinhAnh']) ?>"
+                  alt="Ảnh thiết bị hiện tại"
+                  class="img-thumbnail"
+                  style="max-width: 200px; max-height: 200px; object-fit: contain;">
+              <?php else: ?>
+                <p class="text-muted">Thiết bị chưa có ảnh.</p>
+              <?php endif; ?>
+            </div>
+
+            <!-- Ảnh xem trước -->
+            <div class="mt-3">
+              <p class="mb-2">Ảnh mới:</p>
+
+              <img
+                id="previewDeviceImageEdit"
+                src=""
+                alt="Ảnh xem trước"
+                class="img-thumbnail d-none"
+                style="max-width: 200px; max-height: 200px; object-fit: contain;">
+            </div>
           </div>
 
         </div>
