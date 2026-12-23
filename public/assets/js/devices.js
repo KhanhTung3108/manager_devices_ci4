@@ -222,11 +222,11 @@ function renderDevices(devices) {
             <tr>
                 <td>${index + 1}</td>
 
+                <td>${hinhAnh}</td>
+
                 <td>${tb.MaTaiSan}</td>
 
                 <td>${tb.TenThietBi}</td>
-
-                <td>${hinhAnh}</td>
 
                 <td>${tb.TenDanhMuc}</td>
 

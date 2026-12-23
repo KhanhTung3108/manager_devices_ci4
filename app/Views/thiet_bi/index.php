@@ -136,9 +136,9 @@ use Config\Pager;
           <thead>
             <tr>
               <th>STT</th>
+              <th>Hình ảnh</th>
               <th>Mã thiết bị</th>
               <th>Tên thiết bị</th>
-              <th>Hình ảnh</th>
               <th>Danh mục</th>
               <th>Thương hiệu</th>
               <th>Nhà cung cấp</th>

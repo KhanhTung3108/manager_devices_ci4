@@ -56,3 +56,19 @@ $routes->post('bao-tri/delete/(:num)', 'BaoTriController::delete/$1');
 $routes->get('xu-ly-bao-tri', 'BaoTriController::xuLy');
 $routes->post('xu-ly-bao-tri/tiep-nhan', 'BaoTriController::tiepNhan');
 $routes->post('xu-ly-bao-tri/hoan-thanh', 'BaoTriController::hoanThanh');
+
+// login
+$routes->get('login', 'AuthController::index');
+$routes->post('login', 'AuthController::login');
+$routes->get('logout', 'AuthController::logout');
+
+$routes->get('ho-so', 'ProfileController::index');
+$routes->post('doi-mat-khau', 'ProfileController::changePassword');
+
+// tài khoản
+$routes->get('tai-khoan', 'TaiKhoanController::index');
+$routes->get('tai-khoan/detail/(:num)', 'TaiKhoanController::detail/$1');
+
+$routes->post('tai-khoan/edit', 'TaiKhoanController::edit');
+$routes->post('tai-khoan/update/(:num)', 'TaiKhoanController::update/$1');
+$routes->post('tai-khoan/store', 'TaiKhoanController::store');

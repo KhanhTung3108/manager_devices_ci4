@@ -24,7 +24,7 @@ $isDeviceMenuActive = in_array($currentPage, [
     </a>
   </div>
 
-  
+
 
   <!-- Sidebar Menu -->
   <div class="sidebar-wrapper">
@@ -109,6 +109,15 @@ $isDeviceMenuActive = in_array($currentPage, [
             class="nav-link <?= $currentPage === 'nhan-vien' ? 'active' : '' ?>">
             <i class="nav-icon bi bi-people"></i>
             <p>Nhân viên</p>
+          </a>
+        </li>
+        <!-- Quản lý tài khoản -->
+        <li class="nav-item">
+          <a
+            href="<?= base_url('tai-khoan') ?>"
+            class="nav-link <?= $currentPage === 'tai-khoan' ? 'active' : '' ?>">
+            <i class="nav-icon bi bi-person-lock"></i>
+            <p>Quản lý tài khoản</p>
           </a>
         </li>
 

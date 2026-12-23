@@ -82,32 +82,49 @@
         <a href="#"
           class="nav-link dropdown-toggle"
           data-bs-toggle="dropdown">
+
           <img src="<?= base_url('assets/images/monky.jpg') ?>"
             class="user-image rounded-circle shadow"
             alt="Người dùng">
 
-          <span class="d-none d-xl-inline">Quản trị viên</span>
+          <span class="d-none d-xl-inline">
+            <?= esc(session()->get('HoTen')) ?>
+          </span>
         </a>
 
         <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+
           <li class="user-header text-bg-primary">
             <img src="<?= base_url('assets/images/monky.jpg') ?>"
               class="rounded-circle shadow"
               alt="Người dùng">
-            <p>Quản trị viên</p>
+
+            <!-- Thông tin tài khoản -->
+            <p>
+              <?= esc(session()->get('HoTen')) ?>
+
+              <small>
+                <?= session()->get('Role') === 'admin'
+                  ? 'Quản trị viên'
+                  : 'Nhân viên' ?>
+              </small>
+            </p>
           </li>
 
           <li class="user-footer">
-            <a href="#" class="btn btn-outline-secondary">
+            <a href="<?= base_url('ho-so') ?>" class="btn btn-outline-secondary">
               Hồ sơ
             </a>
 
-            <a href="#" class="btn btn-outline-danger float-end">
+            <a href="<?= base_url('logout') ?>"
+              class="btn btn-outline-danger float-end">
               Đăng xuất
             </a>
           </li>
+
         </ul>
       </li>
+
     </ul>
   </div>
 </nav>
