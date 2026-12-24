@@ -138,7 +138,8 @@ class BaoTriController extends BaseController
       $maBaoTri = $this->baoTriModel->insert($data);
 
       if (!$maBaoTri) {
-        throw new \RuntimeException(json_encode($this->baoTriModel->errors(), JSON_UNESCAPED_UNICODE));
+        $errors = $this->baoTriModel->errors();
+        throw new \RuntimeException(implode(', ', $errors));
       }
 
       // Cập nhật trạng thái thiết bị

@@ -158,19 +158,93 @@ class DanhMucController extends BaseController
         return redirect()->to(base_url('danh-muc'))
             ->with('success', 'Xóa danh mục thành công!');
     }
+    public function restore($id)
+    {
+        if (!$this->isValidId($id)) {
+            return redirect()->to(base_url('danh-muc/trash'))
+                ->with('error', 'Mã danh mục không hợp lệ.');
+        }
+
+        $category = $this->danhMucModel->onlyDeleted()->find($id);
+
+        if (!$category) {
+            return redirect()->to(base_url('danh-muc/trash'))
+                ->with('error', 'Không tìm thấy danh mục đã xóa.');
+        }
+
+        $result = db_connect()->table('danhmuc')
+            ->where('MaDanhMuc', $id)
+            ->where('deleted_at IS NOT NULL')
+            ->update(['deleted_at' => null]);
+
+        if (!$result) {
+            return redirect()->to(base_url('danh-muc/trash'))
+                ->with('error', 'Khôi phục danh mục thất bại.');
+        }
+
+        return redirect()->to(base_url('danh-muc/trash'))
+            ->with('success', 'Khôi phục danh mục thành công!');
+    }
+    public function forceDelete($id)
+    {
+        if (!$this->isValidId($id)) {
+            return redirect()->to(base_url('danh-muc/trash'))
+                ->with('error', 'Mã danh mục không hợp lệ.');
+        }
+
+        $category = $this->danhMucModel->onlyDeleted()->find($id);
+
+        if (!$category) {
+            return redirect()->to(base_url('danh-muc/trash'))
+                ->with('error', 'Không tìm thấy danh mục đã xóa.');
+        }
+
+        $hasDevices = db_connect()->table('thietbi')
+            ->where('MaDanhMuc', $id)
+            ->countAllResults();
+
+        if ($hasDevices > 0) {
+            return redirect()->to(base_url('danh-muc/trash'))
+                ->with('error', 'Không thể xóa vì vẫn còn thiết bị thuộc danh mục này.');
+        }
+
+        if (!$this->danhMucModel->delete($id, true)) {
+            return redirect()->to(base_url('danh-muc/trash'))
+                ->with('error', 'Xóa vĩnh viễn danh mục thất bại.');
+        }
+
+        return redirect()->to(base_url('danh-muc/trash'))
+            ->with('success', 'Xóa vĩnh viễn danh mục thành công!');
+    }
     // ham dung chung
     private function isValidId($id): bool
     {
         return ctype_digit((string) $id) && (int) $id > 0;
     }
-    private function getListData(): array
+    private function getListData(bool $onlyDeleted = false): array
     {
+        $model = new DanhMucModel();
+
+        if ($onlyDeleted) {
+            $model->onlyDeleted();
+        }
+
+        $trashModel = new DanhMucModel();
+        $countTrash = $trashModel->onlyDeleted()->countAllResults();
+
         return [
             'currentPage' => 'danh-muc',
-            'danhmuc' => $this->danhMucModel
+            'danhmuc' => $model
                 ->orderBy('MaDanhMuc', 'DESC')
                 ->paginate(10),
-            'pager' => $this->danhMucModel->pager,
+            'pager' => $model->pager,
+            'isTrash' => $onlyDeleted,
+            'countTrash'  => $countTrash,
         ];
+    }
+    public function trash()
+    {
+        $data = $this->getListData(true);
+        return view('danh_muc/index', $data);
     }
 }

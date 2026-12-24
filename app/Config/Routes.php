@@ -49,6 +49,10 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->post('danh-muc/update/(:num)', 'DanhMucController::update/$1');
     $routes->post('danh-muc/delete/(:num)', 'DanhMucController::delete/$1');
 
+    $routes->get('danh-muc/trash', 'DanhMucController::trash');
+    $routes->post('danh-muc/restore/(:num)', 'DanhMucController::restore/$1');
+    $routes->post('danh-muc/force-delete/(:num)', 'DanhMucController::forceDelete/$1');
+
     $routes->get('nha-cung-cap', 'NhaCungCapController::index');
     $routes->get('nha-cung-cap/detail/(:num)', 'NhaCungCapController::detail/$1');
 
