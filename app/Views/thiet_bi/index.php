@@ -11,6 +11,7 @@
 
 use Config\Pager;
 
+$isAdmin = session()->get('Role') === 'admin';
 ?>
 <?= $this->section('content') ?>
 
@@ -32,14 +33,16 @@ use Config\Pager;
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
           <h3 class="card-title mb-0">Quản lý thiết bị</h3>
 
-          <div class="card-tools">
-            <button type="button"
-              class="btn btn-primary btn-sm"
-              data-bs-toggle="modal"
-              data-bs-target="#createDeviceModal">
-              <i class="bi bi-plus-lg"></i> Thêm thiết bị
-            </button>
-          </div>
+          <?php if ($isAdmin): ?>
+            <div class="card-tools">
+              <button type="button"
+                class="btn btn-primary btn-sm"
+                data-bs-toggle="modal"
+                data-bs-target="#createDeviceModal">
+                <i class="bi bi-plus-lg"></i> Thêm thiết bị
+              </button>
+            </div>
+          <?php endif; ?>
         </div>
 
         <!-- Bộ lọc -->
@@ -277,6 +280,8 @@ use Config\Pager;
         <script>
           window.devicePage = {
             baseUrl: "<?= base_url() ?>",
+            isAdmin: <?= session()->get('Role') === 'admin' ? 'true' : 'false' ?>,
+            
             openCreate: <?= session()->getFlashdata('showCreateModal') ? 'true' : 'false' ?>,
             openDetail: <?= !empty($device) ? 'true' : 'false' ?>,
             openEdit: <?= !empty($showEditModal) ? 'true' : 'false' ?>,

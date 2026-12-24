@@ -27,10 +27,20 @@ class AuthController extends BaseController
     $username = trim((string) $this->request->getPost('UserName'));
     $password = (string) $this->request->getPost('PassWord');
 
-    if ($username === '' || $password === '') {
+    $errors = [];
+
+    if ($username === '') {
+      $errors['UserName'] = 'Vui lòng nhập tên đăng nhập.';
+    }
+
+    if ($password === '') {
+      $errors['PassWord'] = 'Vui lòng nhập mật khẩu.';
+    }
+
+    if (!empty($errors)) {
       return redirect()->back()
         ->withInput()
-        ->with('error', 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.');
+        ->with('validationErrors', $errors);
     }
 
     $user = $this->userModel
@@ -40,14 +50,19 @@ class AuthController extends BaseController
     if (!$user || !password_verify($password, $user['PassWord'])) {
       return redirect()->back()
         ->withInput()
-        ->with('error', 'Tên đăng nhập hoặc mật khẩu không chính xác.');
+        ->with('validationErrors', [
+          'PassWord' => 'Tên đăng nhập hoặc mật khẩu không chính xác.'
+        ]);
     }
 
     if ($user['Status'] !== 'active') {
       return redirect()->back()
-        ->with('error', 'Tài khoản của bạn hiện đã bị khóa.');
+        ->withInput()
+        ->with('validationErrors', ['PassWord' => 'Tài khoản của bạn hiện đã bị khóa.']);
     }
+
     $nhanVienModel = new NhanVienModel();
+
     $nhanVien = $nhanVienModel
       ->where('MaTK', $user['MaTK'])
       ->first();
@@ -55,13 +70,16 @@ class AuthController extends BaseController
     $hoTen = $nhanVien['HoTen'] ?? $user['UserName'];
 
     session()->regenerate();
+
     session()->set([
-      'MaTK'       => $user['MaTK'],
-      'UserName'   => $user['UserName'],
-      'HoTen'      => $hoTen,
-      'Role'       => $user['Role'],
-      'isLoggedIn' => true,
+      'MaTK'         => $user['MaTK'],
+      'UserName'     => $user['UserName'],
+      'HoTen'        => $hoTen,
+      'Role'         => $user['Role'],
+      'IsSuperAdmin' => (int) ($user['IsSuperAdmin'] ?? 0),
+      'isLoggedIn'   => true,
     ]);
+
     return redirect()->to(base_url('thiet-bi'))
       ->with('success', 'Đăng nhập thành công!');
   }

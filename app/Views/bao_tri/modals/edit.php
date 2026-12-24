@@ -9,6 +9,8 @@
 if (!empty($baoTriEdit)):
   $errors = session()->getFlashdata('errors') ?? [];
 
+  $isAdmin = session()->get('Role') === 'admin';
+
   // Ưu tiên dữ liệu người dùng vừa nhập
   $getValue = function ($field) use ($baoTriEdit) {
     return old($field, $baoTriEdit[$field] ?? '');
@@ -124,67 +126,58 @@ if (!empty($baoTriEdit)):
       </div>
     </div>
 
-    <!-- Thông tin người báo hỏng và phân công -->
+    <!-- Thông tin người báo hỏng -->
     <div class="card mb-3">
       <div class="card-header">
-        <h5 class="card-title mb-0">
-          Thông Tin Người Báo Hỏng Và Phân Công
-        </h5>
+        <h5 class="card-title mb-0">Thông Tin Người Báo Hỏng</h5>
       </div>
 
       <div class="card-body">
         <div class="row g-3">
 
-          <div class="col-md-6">
+          <div class="col-md-12">
             <label for="editNguoiBaoHong" class="form-label">
-              Người báo hỏng
+              Người báo hỏng <span class="text-danger">*</span>
             </label>
 
-            <select
-              class="form-select <?= isset($errors['NguoiBaoHong']) ? 'is-invalid' : '' ?>"
-              id="editNguoiBaoHong"
-              name="NguoiBaoHong">
+            <?php if ($isAdmin): ?>
 
-              <option value="">-- Chọn người báo hỏng --</option>
+              <!-- Admin được chọn người báo hỏng -->
+              <select
+                class="form-select <?= isset($errors['NguoiBaoHong']) ? 'is-invalid' : '' ?>"
+                id="editNguoiBaoHong"
+                name="NguoiBaoHong">
 
-              <?php foreach ($employees as $employee): ?>
-                <option value="<?= esc($employee['MaNV']) ?>"
-                  <?= $getValue('NguoiBaoHong') == $employee['MaNV'] ? 'selected' : '' ?>>
-                  <?= esc($employee['HoTen']) ?>
-                </option>
-              <?php endforeach; ?>
-            </select>
+                <option value="">-- Chọn người báo hỏng --</option>
+
+                <?php foreach ($employees as $employee): ?>
+                  <option
+                    value="<?= esc($employee['MaTK']) ?>"
+                    <?= $getValue('NguoiBaoHong') == $employee['MaTK'] ? 'selected' : '' ?>>
+                    <?= esc($employee['HoTen']) ?>
+                  </option>
+                <?php endforeach; ?>
+              </select>
+
+            <?php else: ?>
+
+              <!-- Employee chỉ xem người báo hỏng của mình -->
+              <input
+                type="text"
+                class="form-control"
+                value="<?= esc($baoTriEdit['TenNguoiBaoHong'] ?? 'Không tìm thấy thông tin nhân viên') ?>"
+                readonly>
+
+              <input
+                type="hidden"
+                name="NguoiBaoHong"
+                value="<?= esc($baoTriEdit['NguoiBaoHong'] ?? '') ?>">
+
+            <?php endif; ?>
 
             <?php if (isset($errors['NguoiBaoHong'])): ?>
               <div class="invalid-feedback">
                 <?= esc($errors['NguoiBaoHong']) ?>
-              </div>
-            <?php endif; ?>
-          </div>
-
-          <div class="col-md-6">
-            <label for="editNguoiXuLy" class="form-label">
-              Người xử lý
-            </label>
-
-            <select
-              class="form-select <?= isset($errors['NguoiXuLy']) ? 'is-invalid' : '' ?>"
-              id="editNguoiXuLy"
-              name="NguoiXuLy">
-
-              <option value="">-- Chọn người xử lý --</option>
-
-              <?php foreach ($technicians as $employee): ?>
-                <option value="<?= esc($employee['MaNV']) ?>"
-                  <?= $getValue('NguoiXuLy') == $employee['MaNV'] ? 'selected' : '' ?>>
-                  <?= esc($employee['HoTen']) ?>
-                </option>
-              <?php endforeach; ?>
-            </select>
-
-            <?php if (isset($errors['NguoiXuLy'])): ?>
-              <div class="invalid-feedback">
-                <?= esc($errors['NguoiXuLy']) ?>
               </div>
             <?php endif; ?>
           </div>

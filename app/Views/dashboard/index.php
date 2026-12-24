@@ -11,6 +11,8 @@
  * @var int $baoTriDangXuLy
  * @var int $baoTriHoanThanh
  */
+
+$isAdmin = session()->get('Role') === 'admin';
 ?>
 <div class="app-content-header">
   <div class="container-fluid">
@@ -73,51 +75,51 @@
           </a>
         </div>
       </div>
-
-      <!-- Phiếu chờ duyệt -->
-      <div class="col-lg-3 col-6">
-        <div class="small-box text-bg-info">
-          <div class="inner">
-            <h3><?= (int) ($baoTriChoDuyet) ?></h3>
-            <p>Phiếu bảo trì chờ duyệt</p>
+      <?php if ($isAdmin): ?>
+        <!-- Phiếu chờ duyệt -->
+        <div class="col-lg-3 col-6">
+          <div class="small-box text-bg-info">
+            <div class="inner">
+              <h3><?= (int) ($baoTriChoDuyet) ?></h3>
+              <p>Phiếu bảo trì chờ duyệt</p>
+            </div>
+            <i class="small-box-icon bi bi-hourglass-split"></i>
+            <a href="<?= base_url('xu-ly-bao-tri') ?>" class="small-box-footer">
+              Xem chi tiết <i class="bi bi-arrow-right-circle"></i>
+            </a>
           </div>
-          <i class="small-box-icon bi bi-hourglass-split"></i>
-          <a href="<?= base_url('xu-ly-bao-tri') ?>" class="small-box-footer">
-            Xem chi tiết <i class="bi bi-arrow-right-circle"></i>
-          </a>
         </div>
-      </div>
 
-      <!-- Phiếu đang xử lý -->
-      <div class="col-lg-3 col-6">
-        <div class="small-box text-bg-secondary">
-          <div class="inner">
-            <h3><?= (int) ($baoTriDangXuLy) ?></h3>
-            <p>Phiếu bảo trì đang xử lý</p>
+        <!-- Phiếu đang xử lý -->
+        <div class="col-lg-3 col-6">
+          <div class="small-box text-bg-secondary">
+            <div class="inner">
+              <h3><?= (int) ($baoTriDangXuLy) ?></h3>
+              <p>Phiếu bảo trì đang xử lý</p>
+            </div>
+            <i class="small-box-icon bi bi-gear"></i>
+            <a href="<?= base_url('xu-ly-bao-tri') ?>" class="small-box-footer">
+              Xem chi tiết <i class="bi bi-arrow-right-circle"></i>
+            </a>
           </div>
-          <i class="small-box-icon bi bi-gear"></i>
-          <a href="<?= base_url('xu-ly-bao-tri') ?>" class="small-box-footer">
-            Xem chi tiết <i class="bi bi-arrow-right-circle"></i>
-          </a>
         </div>
-      </div>
 
-      <!-- Phiếu đã hoàn thành -->
-      <div class="col-lg-3 col-6">
-        <div class="small-box text-bg-dark">
-          <div class="inner">
-            <h3><?= (int) ($baoTriHoanThanh) ?></h3>
-            <p>Phiếu bảo trì đã hoàn thành</p>
+        <!-- Phiếu đã hoàn thành -->
+        <div class="col-lg-3 col-6">
+          <div class="small-box text-bg-dark">
+            <div class="inner">
+              <h3><?= (int) ($baoTriHoanThanh) ?></h3>
+              <p>Phiếu bảo trì đã hoàn thành</p>
+            </div>
+            <i class="small-box-icon bi bi-check2-all"></i>
+            <a href="<?= base_url('bao-tri') ?>" class="small-box-footer">
+              Xem chi tiết <i class="bi bi-arrow-right-circle"></i>
+            </a>
           </div>
-          <i class="small-box-icon bi bi-check2-all"></i>
-          <a href="<?= base_url('bao-tri') ?>" class="small-box-footer">
-            Xem chi tiết <i class="bi bi-arrow-right-circle"></i>
-          </a>
         </div>
-      </div>
 
     </div>
   </div>
 </div>
-
+<?php endif ?>
 <?= $this->endSection() ?>

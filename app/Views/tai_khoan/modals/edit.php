@@ -1,5 +1,6 @@
 <?php
 $errors = session()->getFlashdata('errors') ?? [];
+$isSuperAdmin = (int) session()->get('IsSuperAdmin') === 1;
 ?>
 
 <?php if (!empty($taiKhoanEdit)): ?>
@@ -13,12 +14,16 @@ $errors = session()->getFlashdata('errors') ?? [];
 
     <div class="mb-3">
       <label for="Role" class="form-label">Vai trò <span class="text-danger">*</span></label>
-      <select class="form-select <?= isset($errors['Role']) ? 'is-invalid' : '' ?>" id="Role" name="Role">
-        <option value="admin" <?= $taiKhoanEdit['Role'] === 'admin' ? 'selected' : '' ?>>Admin</option>
-        <option value="employee" <?= $taiKhoanEdit['Role'] === 'employee' ? 'selected' : '' ?>>Employee</option>
-      </select>
-      <?php if (isset($errors['Role'])): ?>
-        <div class="invalid-feedback"><?= esc($errors['Role']) ?></div>
+      <?php if ($isSuperAdmin): ?>
+        <select class="form-select <?= isset($errors['Role']) ? 'is-invalid' : '' ?>" id="Role" name="Role">
+          <option value="admin" <?= $taiKhoanEdit['Role'] === 'admin' ? 'selected' : '' ?>>Admin</option>
+          <option value="employee" <?= $taiKhoanEdit['Role'] === 'employee' ? 'selected' : '' ?>>Employee</option>
+        </select>
+        <?php if (isset($errors['Role'])): ?>
+          <div class="invalid-feedback"><?= esc($errors['Role']) ?></div>
+        <?php endif; ?>
+      <?php else: ?>
+        <input type="text" class="form-control" value="Employee" readonly>
       <?php endif; ?>
     </div>
 

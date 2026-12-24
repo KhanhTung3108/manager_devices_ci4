@@ -14,6 +14,7 @@ class CreateUsersTable extends Migration
             'UserName' => ['type' => 'VARCHAR', 'constraint' => 50],
             'PassWord' => ['type' => 'VARCHAR', 'constraint' => 255],
             'Role' => ['type' => 'ENUM', 'constraint' => ['admin', 'employee'], 'default' => 'employee'],
+            'IsSuperAdmin' => ['type' => 'TINYINT', 'constraint' => 1, 'default' => 0],
             'Status' => ['type' => 'ENUM', 'constraint' => ['active', 'inactive'], 'default' => 'active'],
             'NgayTao' => ['type' => 'TIMESTAMP', 'null' => true, 'default' => new RawSql('CURRENT_TIMESTAMP'),],
         ]);

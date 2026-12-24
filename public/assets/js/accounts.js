@@ -39,15 +39,6 @@ document.addEventListener("DOMContentLoaded", function () {
   // Trạng thái các modal của trang tài khoản
   const accountPage = window.accountPage || {};
 
-  // Mở modal thêm tài khoản
-  if (accountPage.openCreate) {
-    const modal = document.getElementById("createAccountModal");
-
-    if (modal) {
-      bootstrap.Modal.getOrCreateInstance(modal).show();
-    }
-  }
-
   // Mở modal chi tiết tài khoản
   if (accountPage.openDetail) {
     const modal = document.getElementById("detailAccountModal");

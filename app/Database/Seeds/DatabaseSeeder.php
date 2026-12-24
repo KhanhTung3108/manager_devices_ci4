@@ -8,7 +8,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run()
     {
-         // 1. Danh mục thiết bị
+        // 1. Danh mục thiết bị
         $this->db->table('danhmuc')->insertBatch([
             [
                 'TenDanhMuc' => 'Máy tính',
@@ -168,5 +168,6 @@ class DatabaseSeeder extends Seeder
                 'MoTa' => 'Máy chiếu phòng họp'
             ],
         ]);
+        $this->call('SuperAdminSeeder');
     }
 }

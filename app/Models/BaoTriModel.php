@@ -47,7 +47,7 @@ class BaoTriModel extends Model
 
         'NguoiBaoHong' => [
             'label' => 'Người báo hỏng',
-            'rules' => 'permit_empty|integer',
+            'rules' => 'required|integer',
         ],
 
         'NguoiXuLy' => [
@@ -62,7 +62,7 @@ class BaoTriModel extends Model
 
         'NoiDung' => [
             'label' => 'Nội dung bảo trì',
-            'rules' => 'permit_empty',
+            'rules' => 'required',
         ],
 
         'NgayBaoTri' => [
@@ -99,6 +99,7 @@ class BaoTriModel extends Model
 
         'NguoiBaoHong' => [
             'integer' => 'Người báo hỏng không hợp lệ.',
+            'required' => 'Vui lòng chọn người báo hỏng',
         ],
 
         'NguoiXuLy' => [
@@ -127,6 +128,9 @@ class BaoTriModel extends Model
         'TrangThai' => [
             'required' => 'Vui lòng chọn trạng thái bảo trì.',
             'in_list'  => 'Trạng thái bảo trì không hợp lệ.',
+        ],
+        'NoiDung' => [
+            'required' => 'Vui lòng nhập nội dung bảo trì.',
         ],
     ];
     protected $skipValidation       = false;

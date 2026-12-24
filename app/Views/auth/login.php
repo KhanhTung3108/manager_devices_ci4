@@ -1,3 +1,7 @@
+<?php
+$errors = session()->getFlashdata('validationErrors') ?? [];
+?>
+
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -40,11 +44,25 @@
       border-color: rgba(255, 255, 255, .5);
     }
 
+    .login-input.is-invalid {
+      border-color: red;
+      background-image: none;
+    }
+
+    .login-input.is-invalid:focus {
+      box-shadow: 0 0 0 3px rgba(255, 107, 107, .2);
+    }
+
     .login-input:-webkit-autofill,
     .login-input:-webkit-autofill:hover,
     .login-input:-webkit-autofill:focus {
       -webkit-text-fill-color: white;
       transition: background-color 9999s ease-in-out 0s;
+    }
+
+    .invalid-feedback {
+      color: red;
+      font-size: 12px;
     }
 
     .login-btn {
@@ -59,6 +77,8 @@
 </head>
 
 <body>
+
+  <?= $this->include('components/toast') ?>
 
   <main class="d-flex align-items-center justify-content-center min-vh-100 p-3">
 
@@ -84,39 +104,45 @@
           Đăng nhập tài khoản
         </h2>
 
-        <?php if (session()->getFlashdata('error')): ?>
-          <div class="alert alert-danger small">
-            <?= esc(session()->getFlashdata('error')) ?>
-          </div>
-        <?php endif; ?>
-
         <form action="<?= base_url('login') ?>" method="post">
 
           <?= csrf_field() ?>
 
+          <!-- Tên đăng nhập -->
           <div class="mb-3">
+
             <label for="username" class="form-label small">
-              Tên đăng nhập
+              Tên đăng nhập <span class="text-danger">*</span>
             </label>
 
             <div class="input-group">
               <span class="input-group-text bg-white bg-opacity-25 border-0 text-white">
                 <i class="bi bi-person"></i>
               </span>
+
               <input
                 type="text"
-                class="form-control login-input"
+                class="form-control login-input <?= isset($errors['UserName']) ? 'is-invalid' : '' ?>"
                 id="username"
                 name="UserName"
                 placeholder="Nhập tên đăng nhập"
                 autocomplete="username"
-                required>
+                value="<?= esc(old('UserName') ?? '') ?>">
             </div>
+
+            <?php if (isset($errors['UserName'])): ?>
+              <div class="invalid-feedback d-block">
+                <?= esc($errors['UserName']) ?>
+              </div>
+            <?php endif; ?>
+
           </div>
 
+          <!-- Mật khẩu -->
           <div class="mb-4">
+
             <label for="password" class="form-label small">
-              Mật khẩu
+              Mật khẩu <span class="text-danger">*</span>
             </label>
 
             <div class="input-group">
@@ -126,28 +152,38 @@
 
               <input
                 type="password"
-                class="form-control login-input"
+                class="form-control login-input <?= isset($errors['PassWord']) ? 'is-invalid' : '' ?>"
                 id="password"
                 name="PassWord"
                 placeholder="Nhập mật khẩu"
-                autocomplete="current-password"
-                required>
+                autocomplete="current-password">
 
               <button
                 class="btn btn-outline-light border-0"
                 type="button"
                 id="togglePassword">
+
                 <i class="bi bi-eye" id="eyeIcon"></i>
+
               </button>
             </div>
+
+            <?php if (isset($errors['PassWord'])): ?>
+              <div class="invalid-feedback d-block">
+                <?= esc($errors['PassWord']) ?>
+              </div>
+            <?php endif; ?>
+
           </div>
 
+          <!-- Nút đăng nhập -->
           <button
             class="btn btn-light w-100 fw-semibold py-2 login-btn"
             type="submit">
 
             <i class="bi bi-box-arrow-in-right me-2"></i>
             Đăng nhập
+
           </button>
 
         </form>
@@ -162,7 +198,10 @@
 
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
   <script>
+    // Hiện / ẩn mật khẩu
     const togglePassword = document.getElementById('togglePassword');
     const password = document.getElementById('password');
     const eyeIcon = document.getElementById('eyeIcon');
@@ -174,6 +213,20 @@
 
       eyeIcon.classList.toggle('bi-eye');
       eyeIcon.classList.toggle('bi-eye-slash');
+    });
+
+    // Hiển thị Toast
+    document.addEventListener('DOMContentLoaded', function() {
+      const toastElement = document.getElementById('liveToast');
+
+      if (toastElement) {
+        const toast = new bootstrap.Toast(toastElement, {
+          autohide: true,
+          delay: 4000
+        });
+
+        toast.show();
+      }
     });
   </script>
 

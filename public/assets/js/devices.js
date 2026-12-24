@@ -184,6 +184,8 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function renderDevices(devices) {
+  const isAdmin = window.devicePage.isAdmin;
+
   // Kiểm tra danh sách thiết bị
   if (devices.length === 0) {
     return `
@@ -195,7 +197,6 @@ function renderDevices(devices) {
         `;
   }
 
-  // Duyệt danh sách thiết bị
   return devices
     .map((tb, index) => {
       // Trạng thái thiết bị
@@ -211,12 +212,62 @@ function renderDevices(devices) {
         ? new Date(tb.NgayMua).toLocaleDateString("vi-VN")
         : "Chưa cập nhật";
 
+      // Hình ảnh thiết bị
       const hinhAnh = tb.HinhAnh
-        ? `<img src="${window.devicePage.baseUrl}${tb.HinhAnh}"
-            alt="Ảnh thiết bị"
-            class="img-thumbnail"
-            style="width: 60px; height: 60px; object-fit: cover;">`
+        ? `
+                <img src="${window.devicePage.baseUrl}${tb.HinhAnh}"
+                    alt="Ảnh thiết bị"
+                    class="img-thumbnail"
+                    style="width: 60px; height: 60px; object-fit: cover;">
+            `
         : `<span class="text-muted">Chưa có ảnh</span>`;
+
+      const viewButton = `
+            <a href="${window.devicePage.detailUrl}/${tb.MaTB}"
+                class="btn btn-info btn-sm"
+                title="Xem chi tiết">
+                <i class="bi bi-eye"></i>
+            </a>
+        `;
+
+      const adminActions = isAdmin
+        ? `
+                <form action="${window.devicePage.editUrl}"
+                    method="POST"
+                    class="d-inline">
+
+                    <input type="hidden" name="MaTB" value="${tb.MaTB}">
+
+                    <input type="hidden"
+                        name="${window.devicePage.csrfName}"
+                        value="${window.devicePage.csrfHash}">
+
+                    <button type="submit"
+                        class="btn btn-warning btn-sm"
+                        title="Chỉnh sửa">
+                        <i class="bi bi-pencil-square"></i>
+                    </button>
+                </form>
+
+                <button type="button"
+                    class="btn btn-danger btn-sm"
+                    title="Xóa"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deleteDeviceModal"
+                    data-id="${tb.MaTB}"
+                    data-name="${tb.TenThietBi}">
+                    <i class="bi bi-trash"></i>
+                </button>
+            `
+        : "";
+
+      // Ghép các nút thao tác
+      const actions = `
+            <td class="text-center text-nowrap">
+                ${viewButton}
+                ${adminActions}
+            </td>
+        `;
 
       return `
             <tr>
@@ -224,11 +275,11 @@ function renderDevices(devices) {
 
                 <td>${hinhAnh}</td>
 
-                <td>${tb.MaTaiSan}</td>
+                <td>${tb.MaTaiSan || ""}</td>
 
-                <td>${tb.TenThietBi}</td>
+                <td>${tb.TenThietBi || ""}</td>
 
-                <td>${tb.TenDanhMuc}</td>
+                <td>${tb.TenDanhMuc || ""}</td>
 
                 <td>${tb.ThuongHieu || ""}</td>
 
@@ -242,37 +293,7 @@ function renderDevices(devices) {
                     </span>
                 </td>
 
-                <td>
-                    <a href="${window.devicePage.detailUrl}/${tb.MaTB}"
-                        class="btn btn-info btn-sm"
-                        title="Xem chi tiết">
-                        <i class="bi bi-eye"></i>
-                    </a>
-
-                    <form action="${window.devicePage.editUrl}"
-                        method="POST"
-                        class="d-inline">
-
-                        <input type="hidden" name="MaTB" value="${tb.MaTB}">
-
-                        <input type="hidden" name="${window.devicePage.csrfName}"
-                            value="${window.devicePage.csrfHash}">
-
-                        <button type="submit" class="btn btn-warning btn-sm" title="Chỉnh sửa">
-                            <i class="bi bi-pencil-square"></i>
-                        </button>
-                    </form>
-
-                    <button type="button"
-                        class="btn btn-danger btn-sm"
-                        title="Xóa"
-                        data-bs-toggle="modal"
-                        data-bs-target="#deleteDeviceModal"
-                        data-id="${tb.MaTB}"
-                        data-name="${tb.TenThietBi}">
-                        <i class="bi bi-trash"></i>
-                    </button>
-                </td>
+                ${actions}
             </tr>
         `;
     })
