@@ -49,8 +49,8 @@ use Config\Pager;
                 <i class="bi bi-plus-lg"></i> Thêm danh mục
               </button>
             <?php else: ?>
-              <a href="<?= base_url('danh-muc') ?>" class="btn btn-secondary btn-sm">
-                <i class="bi bi-arrow-left"></i> Danh sách danh mục
+              <a href="<?= base_url('danh-muc') ?>" class="btn btn-primary btn-sm">
+                <i class="bi bi-arrow-left"></i> Quay lại danh sách
               </a>
             <?php endif; ?>
           </div>

@@ -60,6 +60,10 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->post('nha-cung-cap/edit', 'NhaCungCapController::edit');
     $routes->post('nha-cung-cap/update/(:num)', 'NhaCungCapController::update/$1');
     $routes->post('nha-cung-cap/delete/(:num)', 'NhaCungCapController::delete/$1');
+    
+    $routes->get('nha-cung-cap/trash', 'NhaCungCapController::trash');
+    $routes->post('nha-cung-cap/restore/(:num)', 'NhaCungCapController::restore/$1');
+    $routes->post('nha-cung-cap/force-delete/(:num)', 'NhaCungCapController::forceDelete/$1');
 
     $routes->get('nhan-vien', 'NhanVienController::index');
     $routes->get('nhan-vien/detail/(:num)', 'NhanVienController::detail/$1');
