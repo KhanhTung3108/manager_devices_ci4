@@ -88,7 +88,7 @@ use Config\Pager;
             <?php if (!empty($nhanVien)): ?>
               <?php foreach ($nhanVien as $index => $item): ?>
                 <tr>
-                  <td><?= $index + 1 ?></td>
+                  <td><?= ($pager->getCurrentPage() - 1) * 10 + $index + 1 ?></td>
                   <td><?= esc($item['MaNhanSu'] ?? '') ?></td>
                   <td><?= esc($item['HoTen'] ?? '') ?></td>
                   <td><?= esc($item['Email'] ?? '') ?></td>

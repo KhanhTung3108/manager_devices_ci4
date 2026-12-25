@@ -151,7 +151,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!result.success) {
           throw new Error("Lọc thiết bị thất bại.");
         }
-        tableBody.innerHTML = renderDevices(result.devices);
+        tableBody.innerHTML = renderDevices(result.devices, page);
         pagination.innerHTML = result.pager;
       })
       .catch((error) => {
@@ -159,7 +159,23 @@ document.addEventListener("DOMContentLoaded", function () {
       });
   }
   window.loadDevices = loadDevices;
-  loadDevices();
+  loadDevices(1);
+
+  // AJAX phân trang
+  if (pagination) {
+    pagination.addEventListener("click", function (event) {
+      const link = event.target.closest("a");
+
+      if (!link) return;
+
+      event.preventDefault();
+
+      const url = new URL(link.href);
+      const page = url.searchParams.get("page") || 1;
+
+      loadDevices(page);
+    });
+  }
 
   // xử lý lọc
   const selectFilter = ["category", "status", "supplier"];
@@ -204,7 +220,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
-function renderDevices(devices) {
+function renderDevices(devices, page = 1) {
   const isAdmin = window.devicePage.isAdmin;
   const isTrash = window.devicePage.isTrash;
   // Kiểm tra danh sách thiết bị
@@ -317,7 +333,7 @@ function renderDevices(devices) {
 
       return `
             <tr>
-                <td>${index + 1}</td>
+                <td>${(Number(page) - 1) * 10 + index + 1}</td>
 
                 <td>${hinhAnh}</td>
 

@@ -83,7 +83,7 @@ use Config\Pager;
             <?php if (!empty($nhaCungCap)): ?>
               <?php foreach ($nhaCungCap as $index => $item): ?>
                 <tr>
-                  <td><?= $index + 1 ?></td>
+                  <td><?= ($pager->getCurrentPage() - 1) * 10 + $index + 1 ?></td>
                   <td><?= esc($item['TenNCC']) ?></td>
                   <td><?= esc($item['SDT'] ?? '') ?></td>
                   <td><?= esc($item['Email'] ?? '') ?></td>

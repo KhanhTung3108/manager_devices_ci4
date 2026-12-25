@@ -53,7 +53,7 @@ $currentId = (int) session()->get('MaTK');
             <?php if (!empty($taiKhoan)): ?>
               <?php foreach ($taiKhoan as $index => $item): ?>
                 <tr>
-                  <td><?= $index + 1 ?></td>
+                  <td><?= ($pager->getCurrentPage() - 1) * 10 + $index + 1 ?></td>
 
                   <td><?= esc($item['UserName'] ?? '') ?></td>
 

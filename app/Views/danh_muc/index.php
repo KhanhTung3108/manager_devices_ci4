@@ -75,7 +75,7 @@ use Config\Pager;
 
               <?php foreach ($danhmuc as $index => $item): ?>
                 <tr>
-                  <td><?= $index + 1 ?></td>
+                  <td><?= ($pager->getCurrentPage() - 1) * 10 + $index + 1 ?></td>
                   <td>
                     <?= esc($item['TenDanhMuc']) ?>
                   </td>

@@ -63,7 +63,7 @@ use Config\Pager;
             <?php if (!empty($baoTri)): ?>
               <?php foreach ($baoTri as $index => $item): ?>
                 <tr>
-                  <td><?= $index + 1 ?></td>
+                  <td><?= ($pager->getCurrentPage() - 1) * 10 + $index + 1 ?></td>
 
                   <td><?= esc($item['MaTaiSan'] ?? '') ?></td>
 
