@@ -125,33 +125,34 @@ use Config\Pager;
                       title="Xem chi tiết">
                       <i class="bi bi-eye"></i>
                     </a>
+                    <?php if (($item['TrangThai'] ?? '') === 'cho_xu_ly'): ?>
+                      <!-- Sửa -->
+                      <form action="<?= base_url('bao-tri/edit') ?>" method="POST" class="d-inline">
 
-                    <!-- Sửa -->
-                    <form action="<?= base_url('bao-tri/edit') ?>" method="POST" class="d-inline">
+                        <input
+                          type="hidden"
+                          name="MaBaoTri"
+                          value="<?= esc($item['MaBaoTri']) ?>">
 
-                      <input
-                        type="hidden"
-                        name="MaBaoTri"
-                        value="<?= esc($item['MaBaoTri']) ?>">
+                        <button
+                          type="submit"
+                          class="btn btn-warning btn-sm"
+                          title="Chỉnh sửa">
+                          <i class="bi bi-pencil-square"></i>
+                        </button>
+                      </form>
 
-                      <button
-                        type="submit"
-                        class="btn btn-warning btn-sm"
-                        title="Chỉnh sửa">
-                        <i class="bi bi-pencil-square"></i>
+                      <!-- Xóa -->
+                      <button type="button"
+                        class="btn btn-danger btn-sm"
+                        title="Xóa"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteMaintenanceModal"
+                        data-id="<?= esc($item['MaBaoTri']) ?>"
+                        data-name="<?= esc($item['MaBaoTri']) ?>">
+                        <i class="bi bi-trash"></i>
                       </button>
-                    </form>
-
-                    <!-- Xóa -->
-                    <button type="button"
-                      class="btn btn-danger btn-sm"
-                      title="Xóa"
-                      data-bs-toggle="modal"
-                      data-bs-target="#deleteMaintenanceModal"
-                      data-id="<?= esc($item['MaBaoTri']) ?>"
-                      data-name="<?= esc($item['MaBaoTri']) ?>">
-                      <i class="bi bi-trash"></i>
-                    </button>
+                    <?php endif; ?>
                   </td>
                 </tr>
               <?php endforeach ?>

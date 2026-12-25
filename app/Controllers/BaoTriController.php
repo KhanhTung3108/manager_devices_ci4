@@ -580,9 +580,9 @@ class BaoTriController extends BaseController
 
     // Chuyển chuỗi rỗng thành NULL
     foreach ($optionalFields as $field) {
-      if (($data[$field] ?? '') === '') {
-        $data[$field] = null;
-      }
+        if (array_key_exists($field, $data) && $data[$field] === '') {
+            $data[$field] = null;
+        }
     }
 
     return $data;
