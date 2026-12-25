@@ -1,3 +1,19 @@
+// Xác nhận thao tác Thùng rác
+function confirmEmployeesTrashAction(url, message, text, color) {
+  document.getElementById("employeesTrashActionForm").action = url;
+
+  document.getElementById("employeesTrashActionMessage").textContent = message;
+
+  const button = document.getElementById("employeesTrashActionButton");
+
+  button.textContent = text;
+  button.className = "btn " + color;
+
+  bootstrap.Modal.getOrCreateInstance(
+    document.getElementById("employeesTrashActionModal"),
+  ).show();
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   // Hiển thị Toast
   const toastElement = document.getElementById("liveToast");

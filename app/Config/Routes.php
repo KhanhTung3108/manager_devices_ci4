@@ -71,11 +71,14 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
 
     $routes->get('nhan-vien', 'NhanVienController::index');
     $routes->get('nhan-vien/detail/(:num)', 'NhanVienController::detail/$1');
-
     $routes->post('nhan-vien/store', 'NhanVienController::store');
     $routes->post('nhan-vien/edit', 'NhanVienController::edit');
     $routes->post('nhan-vien/update/(:num)', 'NhanVienController::update/$1');
     $routes->post('nhan-vien/delete/(:num)', 'NhanVienController::delete/$1');
+
+    $routes->get('nhan-vien/trash', 'NhanVienController::trash');
+    $routes->post('nhan-vien/restore/(:num)', 'NhanVienController::restore/$1');
+    $routes->post('nhan-vien/force-delete/(:num)', 'NhanVienController::forceDelete/$1');
 
 
 

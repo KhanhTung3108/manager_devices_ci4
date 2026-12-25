@@ -209,19 +209,145 @@ class NhanVienController extends BaseController
                 ->with('error', 'Có lỗi xảy ra khi xóa nhân viên');
         }
     }
+    public function trash()
+    {
+        $data = $this->getListData(true);
+        return view('nhan_vien/index', $data);
+    }
+
+    // Khôi phục nhân viên
+    public function restore($id)
+    {
+        if (!$this->isValidId($id)) {
+            return redirect()->to(base_url('nhan-vien/trash'))
+                ->with('error', 'Mã nhân viên không hợp lệ');
+        }
+
+        $employees = $this->nhanVienModel->onlyDeleted()->find($id);
+
+        if (!$employees) {
+            return redirect()->to(base_url('nhan-vien/trash'))
+                ->with('error', 'Không tìm thấy nhân viên trong thùng rác');
+        }
+
+        $db = \Config\Database::connect();
+        $db->transBegin();
+
+        try {
+            $result = $this->nhanVienModel->builder()
+                ->where('MaNV', $id)
+                ->where('deleted_at IS NOT NULL')
+                ->update(['deleted_at' => null]);
+
+            if (!$result) {
+                throw new \RuntimeException('Khôi phục nhân viên thất bại');
+            }
+
+            // Mở hoặc khóa tài khoản theo trạng thái nhân viên
+            $db->table('users')
+                ->where('MaTK', $employees['MaTK'])
+                ->update([
+                    'Status' => $employees['Status'] === 'dang_lam'
+                        ? 'active'
+                        : 'inactive'
+                ]);
+
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException('Khôi phục nhân viên thất bại');
+            }
+
+            $db->transCommit();
+
+            return redirect()->to(base_url('nhan-vien/trash'))
+                ->with('success', 'Khôi phục nhân viên thành công');
+        } catch (\Throwable $e) {
+            $db->transRollback();
+
+            return redirect()->to(base_url('nhan-vien/trash'))
+                ->with('error', 'Có lỗi xảy ra khi khôi phục nhân viên');
+        }
+    }
+
+    // Xóa vĩnh viễn
+    public function forceDelete($id)
+    {
+        if (!$this->isValidId($id)) {
+            return redirect()->to(base_url('nhan-vien/trash'))
+                ->with('error', 'Mã nhân viên không hợp lệ');
+        }
+
+        $employees = $this->nhanVienModel->onlyDeleted()->find($id);
+
+        if (!$employees) {
+            return redirect()->to(base_url('nhan-vien/trash'))
+                ->with('error', 'Không tìm thấy nhân viên trong thùng rác');
+        }
+
+        // Kiểm tra nhân viên có đang được sử dụng trong lịch sử bảo trì
+        $db = \Config\Database::connect();
+
+        $hasMaintenance = $db->table('lichsubaotri')
+            ->where('NguoiXuLy', $employees['MaNV'])
+            ->countAllResults();
+
+        if ($hasMaintenance > 0) {
+            return redirect()->to(base_url('nhan-vien/trash'))
+                ->with('error', 'Không thể xóa vĩnh viễn vì nhân viên đang được sử dụng trong lịch sử bảo trì');
+        }
+
+        $db->transBegin();
+
+        try {
+            if (!$this->nhanVienModel->delete($id, true)) {
+                throw new \RuntimeException('Xóa vĩnh viễn nhân viên thất bại');
+            }
+
+            // Xóa tài khoản tương ứng
+            $db->table('users')
+                ->where('MaTK', $employees['MaTK'])
+                ->delete();
+
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException('Xóa vĩnh viễn nhân viên thất bại');
+            }
+
+            $db->transCommit();
+
+            return redirect()->to(base_url('nhan-vien/trash'))
+                ->with('success', 'Đã xóa vĩnh viễn nhân viên');
+        } catch (\Throwable $e) {
+            $db->transRollback();
+
+            return redirect()->to(base_url('nhan-vien/trash'))
+                ->with('error', 'Không thể xóa vĩnh viễn nhân viên');
+        }
+    }
     // ham dung chung                                                         
     private function isValidId($id): bool
     {
         return ctype_digit((string) $id) && (int) $id > 0;
     }
-    private function getListData(): array
+    private function getListData(bool $onlyDeleted = false): array
     {
+        $model = new NhanVienModel();
+
+        if ($onlyDeleted) {
+            $model->onlyDeleted();
+        }
+
+        $nhanVien = $model
+            ->orderBy('MaNV', 'DESC')
+            ->paginate(10);
+
+        $trashModel = new NhanVienModel();
+        $countTrash = $trashModel->onlyDeleted()->countAllResults();
+
         return [
             'currentPage' => 'nhan-vien',
-            'nhanVien' => $this->nhanVienModel
-                ->orderBy('MaNV', 'DESC')
-                ->paginate(10),
-            'pager' => $this->nhanVienModel->pager,
+            'nhanVien' => $nhanVien,
+            'pager' => $model->pager,
+            'isTrash' => $onlyDeleted,
+            'countTrash' => $countTrash,
         ];
     }
 }
