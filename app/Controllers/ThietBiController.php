@@ -30,7 +30,7 @@ class ThietBiController extends BaseController
 			'brand'    => trim($this->request->getGet('brand') ?? ''),
 		];
 
-		$data = $this->getListData($filters);
+		$data = $this->getListData(false, $filters);
 		$data['errorsCreate'] = session()->getFlashdata('errorsCreate');
 		$data['errorsEdit'] = session()->getFlashdata('errorsEdit');
 		$data['deviceEdit'] = session()->getFlashdata('deviceEdit');
@@ -49,7 +49,8 @@ class ThietBiController extends BaseController
 			'brand'    => trim($this->request->getGet('brand') ?? ''),
 		];
 
-		$data = $this->getListData($filters);
+		$isTrash = $this->request->getGet('trash') === '1';
+		$data = $this->getListData($isTrash, $filters);
 
 		return $this->response->setJSON([
 			'success' => true,
@@ -262,8 +263,85 @@ class ThietBiController extends BaseController
 		return redirect()->to(base_url('thiet-bi'))
 			->with('success', 'Xóa thiết bị thành công!');
 	}
+	public function trash()
+	{
+		$data = $this->getListData(true);
+
+		return view('thiet_bi/index', $data);
+	}
+	// Khôi phục thiết bị
+	public function restore($id)
+	{
+		if (!$this->isValidId($id)) {
+			return redirect()->to(base_url('thiet-bi/trash'))
+				->with('error', 'Mã thiết bị không hợp lệ!');
+		}
+
+		$device = $this->thietBiModel->onlyDeleted()->find($id);
+
+		if (!$device) {
+			return redirect()->to(base_url('thiet-bi/trash'))
+				->with('error', 'Không tìm thấy thiết bị trong thùng rác!');
+		}
+
+		$result = $this->thietBiModel->builder()
+			->where('MaTB', $id)
+			->where('deleted_at IS NOT NULL')
+			->update(['deleted_at' => null]);
+
+		if (!$result) {
+			return redirect()->to(base_url('thiet-bi/trash'))
+				->with('error', 'Khôi phục thiết bị thất bại!');
+		}
+
+		return redirect()->to(base_url('thiet-bi/trash'))
+			->with('success', 'Khôi phục thiết bị thành công!');
+	}
+	// Xóa vĩnh viễn thiết bị
+	public function forceDelete($id)
+	{
+		if (!$this->isValidId($id)) {
+			return redirect()->to(base_url('thiet-bi/trash'))
+				->with('error', 'Mã thiết bị không hợp lệ!');
+		}
+
+		$device = $this->thietBiModel->onlyDeleted()->find($id);
+
+		if (!$device) {
+			return redirect()->to(base_url('thiet-bi/trash'))
+				->with('error', 'Không tìm thấy thiết bị trong thùng rác!');
+		}
+
+		// Kiểm tra lịch sử bảo trì đang tham chiếu thiết bị
+		$hasMaintenance = db_connect()
+			->table('lichsubaotri')
+			->where('MaTB', $id)
+			->countAllResults();
+
+		if ($hasMaintenance > 0) {
+			return redirect()->to(base_url('thiet-bi/trash'))
+				->with('error', 'Không thể xóa vĩnh viễn vì thiết bị đang có lịch sử bảo trì!');
+		}
+
+		if (!$this->thietBiModel->delete($id, true)) {
+			return redirect()->to(base_url('thiet-bi/trash'))
+				->with('error', 'Xóa vĩnh viễn thiết bị thất bại!');
+		}
+
+		// Xóa ảnh thiết bị
+		if (!empty($device['HinhAnh'])) {
+			$imagePath = FCPATH . $device['HinhAnh'];
+
+			if (is_file($imagePath)) {
+				unlink($imagePath);
+			}
+		}
+
+		return redirect()->to(base_url('thiet-bi/trash'))
+			->with('success', 'Đã xóa vĩnh viễn thiết bị!');
+	}
 	// hàm dùng chung
-	private function getListData(array $filters = []): array
+	private function getListData(bool $onlyDeleted = false, array $filters = []): array
 	{
 		$defaultFilters = [
 			'keyword'  => '',
@@ -275,39 +353,49 @@ class ThietBiController extends BaseController
 
 		$filters = array_merge($defaultFilters, $filters);
 
-		$builder = $this->thietBiModel
+		$model = new ThietBiModel();
+
+		if ($onlyDeleted) {
+			$model->onlyDeleted();
+		}
+
+		$builder = $model
 			->select('thietbi.*, danhmuc.TenDanhMuc, nhacungcap.TenNCC')
 			->join('danhmuc', 'danhmuc.MaDanhMuc = thietbi.MaDanhMuc')
 			->join('nhacungcap', 'nhacungcap.MaNCC = thietbi.MaNCC', 'left');
 
-		// Tìm kiếm
-		if ($filters['keyword'] !== '') {
-			$builder->groupStart()
-				->like('thietbi.MaTaiSan', $filters['keyword'])
-				->orLike('thietbi.TenThietBi', $filters['keyword'])
-				->orLike('thietbi.Model', $filters['keyword'])
-				->groupEnd();
-		}
+		if (!$onlyDeleted) {
+			// Tìm kiếm
+			if ($filters['keyword'] !== '') {
+				$builder->groupStart()
+					->like('thietbi.MaTaiSan', $filters['keyword'])
+					->orLike('thietbi.TenThietBi', $filters['keyword'])
+					->orLike('thietbi.Model', $filters['keyword'])
+					->groupEnd();
+			}
 
-		// Lọc danh mục
-		if ($filters['category'] !== '') {
-			$builder->where('thietbi.MaDanhMuc', $filters['category']);
-		}
+			// Lọc danh mục
+			if ($filters['category'] !== '') {
+				$builder->where('thietbi.MaDanhMuc', $filters['category']);
+			}
 
-		// Lọc trạng thái
-		if (in_array($filters['status'], ['co_san', 'bao_tri'], true)) {
-			$builder->where('thietbi.TrangThai', $filters['status']);
-		}
+			// Lọc trạng thái
+			if (in_array($filters['status'], ['co_san', 'bao_tri'], true)) {
+				$builder->where('thietbi.TrangThai', $filters['status']);
+			}
 
-		// Lọc nhà cung cấp
-		if ($filters['supplier'] !== '') {
-			$builder->where('thietbi.MaNCC', $filters['supplier']);
-		}
+			// Lọc nhà cung cấp
+			if ($filters['supplier'] !== '') {
+				$builder->where('thietbi.MaNCC', $filters['supplier']);
+			}
 
-		// Lọc thương hiệu
-		if ($filters['brand'] !== '') {
-			$builder->like('thietbi.ThuongHieu', $filters['brand']);
+			// Lọc thương hiệu
+			if ($filters['brand'] !== '') {
+				$builder->like('thietbi.ThuongHieu', $filters['brand']);
+			}
 		}
+		$trashModel = new ThietBiModel();
+		$countTrash = $trashModel->onlyDeleted()->countAllResults();
 
 		return [
 			'currentPage' => 'thiet-bi',
@@ -315,7 +403,7 @@ class ThietBiController extends BaseController
 				->orderBy('thietbi.MaTB', 'DESC')
 				->paginate(10),
 
-			'pager' => $this->thietBiModel->pager,
+			'pager' => $model->pager,
 			'danhMuc' => $this->danhMucModel->findAll(),
 			'nhaCungCap' => $this->nhaCungCapModel->findAll(),
 
@@ -323,6 +411,8 @@ class ThietBiController extends BaseController
 			'device' => null,
 			'deviceEdit' => null,
 			'showEditModal' => false,
+			'isTrash'     => $onlyDeleted,
+			'countTrash'  => $countTrash,
 		];
 	}
 	private function normalizeData(array $data): array

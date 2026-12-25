@@ -1,3 +1,20 @@
+// Xác nhận thao tác Thùng rác
+function confirmDeviceTrashAction(url, message, text, color) {
+  document.getElementById("deviceTrashActionForm").action = url;
+
+  document.getElementById("deviceTrashActionMessage").textContent = message;
+
+  const button = document.getElementById("deviceTrashActionButton");
+
+  button.textContent = text;
+  button.className = "btn " + color;
+
+  bootstrap.Modal.getOrCreateInstance(
+    document.getElementById("deviceTrashActionModal"),
+  ).show();
+}
+window.confirmDeviceTrashAction = confirmDeviceTrashAction;
+
 document.addEventListener("DOMContentLoaded", function () {
   // Toast thông báo
   const toastElement = document.getElementById("liveToast");
@@ -110,11 +127,15 @@ document.addEventListener("DOMContentLoaded", function () {
   const pagination = document.getElementById("devicePagination");
 
   function loadDevices(page = 1) {
-    if (!filterForm || !tableBody || !pagination) return;
+    if (!tableBody || !pagination) return;
 
-    const formData = new FormData(filterForm);
+    const formData = filterForm ? new FormData(filterForm) : new FormData();
     const params = new URLSearchParams(formData);
     params.set("page", page);
+
+    if (window.devicePage.isTrash) {
+      params.set("trash", "1");
+    }
     fetch(`${window.devicePage.filterUrl}?${params.toString()}`, {
       headers: {
         "X-Requested-With": "XMLHttpRequest",
@@ -185,7 +206,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 function renderDevices(devices) {
   const isAdmin = window.devicePage.isAdmin;
-
+  const isTrash = window.devicePage.isTrash;
   // Kiểm tra danh sách thiết bị
   if (devices.length === 0) {
     return `
@@ -229,6 +250,32 @@ function renderDevices(devices) {
                 <i class="bi bi-eye"></i>
             </a>
         `;
+      // Nút thao tác trong thùng rác
+      const trashActions = `
+        <button type="button"
+          class="btn btn-success btn-sm"
+          title="Khôi phục"
+          onclick="confirmDeviceTrashAction(
+            '${window.devicePage.baseUrl}thiet-bi/restore/${tb.MaTB}',
+            'Bạn có chắc chắn muốn khôi phục thiết bị này?',
+            'Khôi phục',
+            'btn-success'
+          )">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+
+        <button type="button"
+          class="btn btn-danger btn-sm"
+          title="Xóa vĩnh viễn"
+          onclick="confirmDeviceTrashAction(
+            '${window.devicePage.baseUrl}thiet-bi/force-delete/${tb.MaTB}',
+            'Thiết bị sẽ bị xóa vĩnh viễn và không thể khôi phục. Bạn có chắc chắn?',
+            'Xóa vĩnh viễn',
+            'btn-danger'
+          )">
+          <i class="bi bi-trash3-fill"></i>
+        </button>
+      `;
 
       const adminActions = isAdmin
         ? `
@@ -264,8 +311,7 @@ function renderDevices(devices) {
       // Ghép các nút thao tác
       const actions = `
             <td class="text-center text-nowrap">
-                ${viewButton}
-                ${adminActions}
+                ${isTrash ? trashActions : `${viewButton}${adminActions}`}
             </td>
         `;
 

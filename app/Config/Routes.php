@@ -41,6 +41,10 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->post('thiet-bi/update/(:num)', 'ThietBiController::update/$1');
     $routes->post('thiet-bi/delete/(:num)', 'ThietBiController::delete/$1');
 
+    $routes->get('thiet-bi/trash', 'ThietBiController::trash');
+    $routes->post('thiet-bi/restore/(:num)', 'ThietBiController::restore/$1');
+    $routes->post('thiet-bi/force-delete/(:num)', 'ThietBiController::forceDelete/$1');
+
     $routes->get('danh-muc', 'DanhMucController::index');
     $routes->get('danh-muc/detail/(:num)', 'DanhMucController::detail/$1');
 
@@ -60,7 +64,7 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->post('nha-cung-cap/edit', 'NhaCungCapController::edit');
     $routes->post('nha-cung-cap/update/(:num)', 'NhaCungCapController::update/$1');
     $routes->post('nha-cung-cap/delete/(:num)', 'NhaCungCapController::delete/$1');
-    
+
     $routes->get('nha-cung-cap/trash', 'NhaCungCapController::trash');
     $routes->post('nha-cung-cap/restore/(:num)', 'NhaCungCapController::restore/$1');
     $routes->post('nha-cung-cap/force-delete/(:num)', 'NhaCungCapController::forceDelete/$1');
