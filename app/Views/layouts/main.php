@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <?= $this->include('components/head') ?>
-<?= $this->include('components/toast') ?>
+
 
 <body class="layout-fixed sidebar-expand-lg sidebar-open bg-body-tertiary">
 
@@ -22,6 +22,7 @@
     <?= $this->include('components/footer') ?>
 
   </div>
+  <?= $this->include('components/toast') ?>
 
   <?= $this->include('components/scripts') ?>
 

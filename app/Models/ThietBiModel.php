@@ -145,7 +145,7 @@ class ThietBiModel extends Model
         // Trạng thái thiết bị
         'TrangThai' => [
             'label'  => 'Trạng thái',
-            'rules'  => 'required|in_list[co_san,bao_tri]',
+            'rules' => 'required|in_list[co_san,cho_ban_giao,dang_su_dung,hong,bao_tri,mat]',
             'errors' => [
                 'required' => 'Vui lòng chọn trạng thái.',
                 'in_list'  => 'Trạng thái không hợp lệ.',

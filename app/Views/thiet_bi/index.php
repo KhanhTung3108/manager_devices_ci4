@@ -121,7 +121,11 @@ $isAdmin = session()->get('Role') === 'admin';
                     <select class="form-select" id="status" name="status">
                       <option value="">Tất cả trạng thái</option>
                       <option value="co_san" <?= $filters['status'] === 'co_san' ? 'selected' : '' ?>>Có sẵn</option>
+                      <option value="cho_ban_giao" <?= $filters['status'] === 'cho_ban_giao' ? 'selected' : '' ?>>Chờ bàn giao</option>
+                      <option value="dang_su_dung" <?= $filters['status'] === 'dang_su_dung' ? 'selected' : '' ?>>Đang sử dụng</option>
+                      <option value="hong" <?= $filters['status'] === 'hong' ? 'selected' : '' ?>>Hỏng</option>
                       <option value="bao_tri" <?= $filters['status'] === 'bao_tri' ? 'selected' : '' ?>>Bảo trì</option>
+                      <option value="mat" <?= $filters['status'] === 'mat' ? 'selected' : '' ?>>Đã mất</option>
                     </select>
                   </div>
 

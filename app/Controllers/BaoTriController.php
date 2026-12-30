@@ -102,17 +102,19 @@ class BaoTriController extends BaseController
 
     $thietBi = $this->thietBiModel
       ->where('MaTB', $data['MaTB'])
-      ->where('TrangThai', 'co_san')
+      ->whereIn('TrangThai', ['co_san', 'hong'])
       ->first();
 
     if (!$thietBi) {
       return redirect()->back()
         ->withInput()
         ->with('errors', [
-          'MaTB' => 'Thiết bị không tồn tại hoặc không ở trạng thái có sẵn.'
+          'MaTB' => 'Thiết bị không tồn tại hoặc không đủ điều kiện bảo trì.'
         ])
         ->with('showCreateModal', true);
     }
+
+    $data['TrangThaiTruocBaoTri'] = $thietBi['TrangThai'];
 
     $errors = $this->kiemTraNgay($data);
 
@@ -145,7 +147,7 @@ class BaoTriController extends BaseController
       // Cập nhật trạng thái thiết bị
       $updated = $this->thietBiModel
         ->where('MaTB', $data['MaTB'])
-        ->where('TrangThai', 'co_san')
+        ->whereIn('TrangThai', ['co_san', 'hong'])
         ->set(['TrangThai' => 'bao_tri'])
         ->update();
 
@@ -342,30 +344,55 @@ class BaoTriController extends BaseController
         ->with('error', 'Chỉ được hủy phiếu đang chờ xử lý.');
     }
 
+    $trangThaiCu = $baoTri['TrangThaiTruocBaoTri'] ?? null;
+
+    if (!in_array($trangThaiCu, ['co_san', 'hong'], true)) {
+      return redirect()->to(base_url('bao-tri'))
+        ->with('error', 'Không xác định được trạng thái thiết bị trước bảo trì.');
+    }
+
     $db = \Config\Database::connect();
     $db->transBegin();
 
-    // Chuyển phiếu bảo trì thành đã hủy
-    $this->baoTriModel->update($id, [
-      'TrangThai' => 'da_huy'
-    ]);
+    try {
+      // Chuyển phiếu bảo trì thành đã hủy
+      $updatedBaoTri = $this->baoTriModel->builder()
+        ->where('MaBaoTri', $id)
+        ->where('TrangThai', 'cho_xu_ly')
+        ->update([
+          'TrangThai' => 'da_huy'
+        ]);
 
-    // Chuyển thiết bị về trạng thái có sẵn
-    $this->thietBiModel->update($baoTri['MaTB'], [
-      'TrangThai' => 'co_san'
-    ]);
+      if (!$updatedBaoTri || $db->affectedRows() !== 1) {
+        throw new \RuntimeException('Không thể cập nhật phiếu bảo trì.');
+      }
 
-    if ($db->transStatus() === false) {
+      // Khôi phục trạng thái thiết bị
+      $updatedThietBi = $this->thietBiModel->builder()
+        ->where('MaTB', $baoTri['MaTB'])
+        ->where('TrangThai', 'bao_tri')
+        ->update([
+          'TrangThai' => $trangThaiCu
+        ]);
+
+      if (!$updatedThietBi || $db->affectedRows() !== 1) {
+        throw new \RuntimeException('Không thể khôi phục trạng thái thiết bị.');
+      }
+
+      if ($db->transStatus() === false) {
+        throw new \RuntimeException('Transaction thất bại.');
+      }
+
+      $db->transCommit();
+
+      return redirect()->to(base_url('bao-tri'))
+        ->with('success', 'Hủy phiếu bảo trì thành công.');
+    } catch (\Throwable $e) {
       $db->transRollback();
 
       return redirect()->to(base_url('bao-tri'))
-        ->with('error', 'Hủy phiếu bảo trì thất bại.');
+        ->with('error', 'Hủy phiếu bảo trì thất bại. Vui lòng thử lại.');
     }
-
-    $db->transCommit();
-
-    return redirect()->to(base_url('bao-tri'))
-      ->with('success', 'Hủy phiếu bảo trì thành công.');
   }
 
 
@@ -472,9 +499,15 @@ class BaoTriController extends BaseController
       'ChiPhi'        => $this->request->getPost('ChiPhi'),
       'TrangThai'     => 'hoan_thanh',
     ]);
+    $trangThaiThietBi = $this->request->getPost('TrangThaiThietBi');
+    $trangThaiHopLe = ['co_san', 'hong', 'mat'];
+
 
     $errors = [];
-
+    if (!in_array($trangThaiThietBi, $trangThaiHopLe, true)) {
+      $errors['TrangThaiThietBi'] = 'Vui lòng chọn trạng thái thiết bị hợp lệ.';
+    }
+    
     if (empty($data['NgayHoanThanh'])) {
       $errors['NgayHoanThanh'] = 'Vui lòng nhập ngày hoàn thành.';
     }
@@ -523,7 +556,7 @@ class BaoTriController extends BaseController
         ->where('MaTB', $baoTri['MaTB'])
         ->where('TrangThai', 'bao_tri')
         ->update([
-          'TrangThai' => 'co_san'
+          'TrangThai' => $trangThaiThietBi
         ]);
 
       if (!$updateThietBi || $this->thietBiModel->db->affectedRows() !== 1) {
@@ -580,9 +613,9 @@ class BaoTriController extends BaseController
 
     // Chuyển chuỗi rỗng thành NULL
     foreach ($optionalFields as $field) {
-        if (array_key_exists($field, $data) && $data[$field] === '') {
-            $data[$field] = null;
-        }
+      if (array_key_exists($field, $data) && $data[$field] === '') {
+        $data[$field] = null;
+      }
     }
 
     return $data;
@@ -654,8 +687,8 @@ class BaoTriController extends BaseController
       'baoTri'      => $baoTri,
 
       'devices' => $this->thietBiModel
-        ->select('MaTB, MaTaiSan, TenThietBi')
-        ->where('TrangThai', 'co_san')
+        ->select('MaTB, MaTaiSan, TenThietBi, TrangThai')
+        ->whereIn('TrangThai', ['co_san', 'hong'])
         ->findAll(),
 
       'employees' => $this->nhanVienModel

@@ -239,7 +239,11 @@ function renderDevices(devices, page = 1) {
       // Trạng thái thiết bị
       const trangThai = {
         co_san: ["Có sẵn", "success"],
+        cho_ban_giao: ["Chờ bàn giao", "info"],
+        dang_su_dung: ["Đang sử dụng", "primary"],
+        hong: ["Hỏng", "danger"],
         bao_tri: ["Bảo trì", "warning"],
+        mat: ["Đã mất", "dark"],
       };
 
       const status = trangThai[tb.TrangThai] || ["Không xác định", "secondary"];
