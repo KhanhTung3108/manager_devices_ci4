@@ -9,6 +9,7 @@ $isDeviceMenuActive = in_array($currentPage, [
   'danh-muc',
   'nha-cung-cap'
 ]);
+
 ?>
 
 <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
@@ -88,7 +89,17 @@ $isDeviceMenuActive = in_array($currentPage, [
               </li>
             </ul>
           </li>
+          <!-- Quản lý cấp phát -->
+          <li class="nav-header">QUẢN LÝ CẤP PHÁT</li>
 
+          <li class="nav-item">
+            <a
+              href="<?= base_url('cap-phat') ?>"
+              class="nav-link <?= $currentPage === 'cap-phat' ? 'active' : '' ?>">
+              <i class="nav-icon bi bi-arrow-left-right"></i>
+              <p>Cấp phát & Thu hồi</p>
+            </a>
+          </li>
           <!-- Quản lý nhân viên -->
           <li class="nav-header">QUẢN LÝ NHÂN VIÊN</li>
 

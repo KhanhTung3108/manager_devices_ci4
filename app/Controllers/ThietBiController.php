@@ -254,6 +254,12 @@ class ThietBiController extends BaseController
 			return redirect()->to(base_url('thiet-bi'))
 				->with('error', 'Không tìm thấy thiết bị!');
 		}
+		if ($device['TrangThai'] !== 'co_san') {
+			return redirect()->back()->with(
+				'error',
+				'Chỉ được xóa thiết bị đang ở trạng thái có sẵn.'
+			);
+		}
 
 		if (!$this->thietBiModel->delete($id)) {
 			return redirect()->to(base_url('thiet-bi'))
@@ -322,6 +328,16 @@ class ThietBiController extends BaseController
 			return redirect()->to(base_url('thiet-bi/trash'))
 				->with('error', 'Không thể xóa vĩnh viễn vì thiết bị đang có lịch sử bảo trì!');
 		}
+		$hasCapPhat = db_connect()->table('chitietcapphat')
+			->where('MaTB', $id)
+			->countAllResults();
+
+		if ($hasCapPhat > 0) {
+			return redirect()->to(base_url('thiet-bi/trash'))->with(
+				'error',
+				'Không thể xóa vĩnh viễn thiết bị đã có lịch sử cấp phát.'
+			);
+		}
 
 		if (!$this->thietBiModel->delete($id, true)) {
 			return redirect()->to(base_url('thiet-bi/trash'))
@@ -373,14 +389,21 @@ class ThietBiController extends BaseController
 					->orLike('thietbi.Model', $filters['keyword'])
 					->groupEnd();
 			}
-
+			$statusList = [
+				'co_san',
+				'cho_ban_giao',
+				'dang_su_dung',
+				'hong',
+				'bao_tri',
+				'mat',
+			];
 			// Lọc danh mục
 			if ($filters['category'] !== '') {
 				$builder->where('thietbi.MaDanhMuc', $filters['category']);
 			}
 
 			// Lọc trạng thái
-			if (in_array($filters['status'], ['co_san', 'bao_tri'], true)) {
+			if (in_array($filters['status'], $statusList, true)) {
 				$builder->where('thietbi.TrangThai', $filters['status']);
 			}
 

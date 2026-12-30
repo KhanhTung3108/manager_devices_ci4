@@ -1,4 +1,3 @@
-
 <form action="<?= base_url('xu-ly-bao-tri/hoan-thanh') ?>" method="POST" id="completeMaintenanceForm">
   <?= csrf_field() ?>
 
@@ -56,6 +55,41 @@
     <?php if (isset($errors['ChiPhi'])): ?>
       <div class="text-danger small mt-1">
         <?= esc($errors['ChiPhi']) ?>
+      </div>
+    <?php endif; ?>
+  </div>
+
+  <div class="mb-3">
+    <label for="completeTrangThaiThietBi" class="form-label">
+      Trạng thái thiết bị sau bảo trì
+      <span class="text-danger">*</span>
+    </label>
+
+    <select
+      class="form-select <?= isset($errors['TrangThaiThietBi']) ? 'is-invalid' : '' ?>"
+      id="completeTrangThaiThietBi"
+      name="TrangThaiThietBi"
+      required>
+      <option value="">-- Chọn trạng thái --</option>
+      <option value="co_san"
+        <?= old('TrangThaiThietBi') === 'co_san' ? 'selected' : '' ?>>
+        Có sẵn
+      </option>
+
+      <option value="hong"
+        <?= old('TrangThaiThietBi') === 'hong' ? 'selected' : '' ?>>
+        Hỏng
+      </option>
+
+      <option value="mat"
+        <?= old('TrangThaiThietBi') === 'mat' ? 'selected' : '' ?>>
+        Mất
+      </option>
+    </select>
+
+    <?php if (isset($errors['TrangThaiThietBi'])): ?>
+      <div class="text-danger small mt-1">
+        <?= esc($errors['TrangThaiThietBi']) ?>
       </div>
     <?php endif; ?>
   </div>

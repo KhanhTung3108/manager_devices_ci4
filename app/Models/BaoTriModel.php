@@ -22,7 +22,8 @@ class BaoTriModel extends Model
         'NgayHoanThanh',
         'ChiPhi',
         'TrangThai',
-        'KetQua'
+        'KetQua',
+        'TrangThaiTruocBaoTri',
     ];
 
     protected bool $allowEmptyInserts = false;

@@ -33,6 +33,10 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
   $routes->post('bao-tri/update/(:num)', 'BaoTriController::update/$1');
   $routes->post('bao-tri/delete/(:num)', 'BaoTriController::delete/$1');
 
+  $routes->get('cap-phat', 'CapPhatController::index');
+  $routes->get('cap-phat/detail/(:num)', 'CapPhatController::detail/$1');
+  $routes->get('cap-phat/filter', 'CapPhatController::filter');
+
   // admin
   $routes->group('', ['filter' => 'admin'], static function ($routes) {
 
@@ -91,5 +95,16 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
 
     $routes->post('tai-khoan/edit', 'TaiKhoanController::edit');
     $routes->post('tai-khoan/update/(:num)', 'TaiKhoanController::update/$1');
+
+    $routes->post('store', 'CapPhatController::store');
+
+
+    $routes->post('cap-phat/store', 'CapPhatController::store');
+    $routes->get('cap-phat/edit/(:num)', 'CapPhatController::edit/$1');
+    $routes->post('cap-phat/update/(:num)', 'CapPhatController::update/$1');
+    $routes->post('cap-phat/huy/(:num)', 'CapPhatController::huy/$1');
+    $routes->post('cap-phat/ban-giao/(:num)', 'CapPhatController::banGiao/$1');
+    $routes->get('cap-phat/thu-hoi/(:num)', 'CapPhatController::getDataThuHoi/$1');
+    $routes->post('cap-phat/thu-hoi/(:num)', 'CapPhatController::thuHoi/$1');
   });
 });
