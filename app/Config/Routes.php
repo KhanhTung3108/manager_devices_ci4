@@ -106,5 +106,6 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->post('cap-phat/ban-giao/(:num)', 'CapPhatController::banGiao/$1');
     $routes->get('cap-phat/thu-hoi/(:num)', 'CapPhatController::getDataThuHoi/$1');
     $routes->post('cap-phat/thu-hoi/(:num)', 'CapPhatController::thuHoi/$1');
+    $routes->get('cap-phat/export-excel', 'CapPhatController::exportExcel');
   });
 });

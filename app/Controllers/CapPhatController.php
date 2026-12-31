@@ -1050,8 +1050,30 @@ class CapPhatController extends BaseController
       ]);
     }
   }
+  // xuất excel
+  public function exportExcel()
+  {
+    if (!$this->request->isAJAX()) {
+      return $this->response->setStatusCode(403)->setJSON([
+        'success' => false,
+        'message' => 'Yêu cầu không hợp lệ.',
+      ]);
+    }
+
+    $filters = [
+      'keyword' => trim($this->request->getGet('keyword') ?? ''),
+      'trangThai' => trim($this->request->getGet('trangThai') ?? ''),
+    ];
+
+    $data = $this->getListData($filters, false);
+
+    return $this->response->setJSON([
+      'success' => true,
+      'capPhat' => $data['capPhat'],
+    ]);
+  }
   // hàm dùng chung
-  public function getListData(array $filters = []): array
+  public function getListData(array $filters = [], bool $paginate = true): array
   {
     $defaultFilters = [
       'keyword'   => '',
@@ -1105,15 +1127,14 @@ class CapPhatController extends BaseController
         $filters['trangThai']
       );
     }
+    $builder->orderBy('phieucapphat.MaPhieu', 'DESC');
+
+    $capPhat = $paginate ? $builder->paginate(10) : $builder->findAll();
+
     return [
       'currentPage' => 'cap-phat',
-
-      'capPhat' => $builder
-        ->orderBy('phieucapphat.MaPhieu', 'DESC')
-        ->paginate(10),
-
-      'pager' => $this->capPhatModel->pager,
-
+      'capPhat' => $capPhat,
+      'pager' => $paginate ? $this->capPhatModel->pager : null,
       'filters' => $filters,
     ];
   }

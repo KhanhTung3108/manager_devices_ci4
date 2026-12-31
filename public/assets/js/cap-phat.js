@@ -1306,4 +1306,482 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
   }
+
+  // Xuất EXCEL
+  const btnExportExcel = document.getElementById("btnExportExcel");
+
+  btnExportExcel?.addEventListener("click", function () {
+    const exportUrl = btnExportExcel.dataset.url;
+    const formData = filterForm ? new FormData(filterForm) : new FormData();
+    const params = new URLSearchParams(formData);
+
+    fetch(`${exportUrl}?${params.toString()}`, {
+      method: "GET",
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+    })
+      .then((response) =>
+        response.json().then((result) => ({ response, result })),
+      )
+      .then(async ({ response, result }) => {
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Không thể xuất dữ liệu Excel.");
+        }
+
+        const statusList = {
+          cho_ban_giao: "Chờ bàn giao",
+          dang_su_dung: "Đang sử dụng",
+          thu_hoi_mot_phan: "Thu hồi một phần",
+          da_thu_hoi: "Đã thu hồi",
+          da_huy: "Đã hủy",
+        };
+
+        const data = result.capPhat.map((item, index) => ({
+          STT: index + 1,
+          "Mã phiếu": `CP${String(item.MaPhieu).padStart(4, "0")}`,
+          "Nhân viên nhận": item.HoTen || "",
+          "Ngày cấp phát": item.NgayCapPhat
+            ? new Date(item.NgayCapPhat.replace(" ", "T")).toLocaleString(
+                "vi-VN",
+              )
+            : "Chưa cập nhật",
+          "Số thiết bị": Number(item.SoLuongThietBi || 0),
+          "Người cấp phát": item.TenNguoiCapPhat || "",
+          "Trạng thái": statusList[item.TrangThai] || "Không xác định",
+        }));
+
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = "Hệ thống quản lý thiết bị";
+
+        const worksheet = workbook.addWorksheet("Danh sách cấp phát");
+
+        // Tiêu đề báo cáo
+        worksheet.mergeCells("A1:G1");
+        worksheet.getCell("A1").value = "DANH SÁCH PHIẾU CẤP PHÁT THIẾT BỊ";
+
+        worksheet.getCell("A1").font = {
+          name: "Arial",
+          size: 16,
+          bold: true,
+          color: { argb: "FFFFFFFF" },
+        };
+        worksheet.getCell("A1").fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "FF1F4E78" },
+        };
+        worksheet.getCell("A1").alignment = {
+          horizontal: "center",
+          vertical: "middle",
+        };
+        worksheet.getRow(1).height = 35;
+
+        // Ngày xuất và tổng số phiếu
+        worksheet.mergeCells("A2:G2");
+        worksheet.getCell("A2").value =
+          `Ngày xuất báo cáo: ${new Date().toLocaleString("vi-VN")}`;
+        worksheet.getCell("A2").alignment = { horizontal: "right" };
+        worksheet.getCell("A2").font = {
+          name: "Arial",
+          size: 10,
+          italic: true,
+          color: { argb: "FF666666" },
+        };
+
+        worksheet.mergeCells("A3:G3");
+        worksheet.getCell("A3").value = `Tổng số phiếu: ${data.length}`;
+        worksheet.getCell("A3").font = {
+          name: "Arial",
+          size: 11,
+          bold: true,
+          color: { argb: "FF1F4E78" },
+        };
+
+        // Tạo bảng dữ liệu
+        const headers = Object.keys(
+          data[0] || {
+            STT: "",
+            "Mã phiếu": "",
+            "Nhân viên nhận": "",
+            "Ngày cấp phát": "",
+            "Số thiết bị": "",
+            "Người cấp phát": "",
+            "Trạng thái": "",
+          },
+        );
+
+        const headerRow = worksheet.addRow(headers);
+        headerRow.height = 28;
+
+        headerRow.eachCell((cell) => {
+          cell.font = {
+            name: "Arial",
+            size: 10,
+            bold: true,
+            color: { argb: "FFFFFFFF" },
+          };
+          cell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: "FF4472C4" },
+          };
+          cell.alignment = {
+            horizontal: "center",
+            vertical: "middle",
+            wrapText: true,
+          };
+          cell.border = {
+            top: { style: "thin", color: { argb: "FFD9E2F3" } },
+            bottom: { style: "thin", color: { argb: "FFD9E2F3" } },
+            left: { style: "thin", color: { argb: "FFD9E2F3" } },
+            right: { style: "thin", color: { argb: "FFD9E2F3" } },
+          };
+        });
+
+        // Thêm dữ liệu và định dạng
+        data.forEach((item, index) => {
+          const row = worksheet.addRow(Object.values(item));
+          row.height = 24;
+
+          row.eachCell((cell) => {
+            cell.font = {
+              name: "Arial",
+              size: 10,
+              color: { argb: "FF333333" },
+            };
+            cell.alignment = { horizontal: "center", vertical: "middle" };
+            cell.border = {
+              top: { style: "thin", color: { argb: "FFD9E2F3" } },
+              bottom: { style: "thin", color: { argb: "FFD9E2F3" } },
+              left: { style: "thin", color: { argb: "FFD9E2F3" } },
+              right: { style: "thin", color: { argb: "FFD9E2F3" } },
+            };
+
+            if (index % 2 === 1) {
+              cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: "FFF2F6FC" },
+              };
+            }
+          });
+
+          // Tô màu trạng thái
+          const statusCell = row.getCell(7);
+          const colors = {
+            "Chờ bàn giao": "FFFFF2CC",
+            "Đang sử dụng": "FFD9EAD3",
+            "Thu hồi một phần": "FFFCE4D6",
+            "Đã thu hồi": "FFDDEBF7",
+            "Đã hủy": "FFF4CCCC",
+          };
+
+          statusCell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: colors[item["Trạng thái"]] || "FFE7E6E6" },
+          };
+          statusCell.font = { name: "Arial", size: 10, bold: true };
+        });
+
+        // Độ rộng các cột
+        worksheet.columns = [
+          { width: 8 },
+          { width: 18 },
+          { width: 28 },
+          { width: 23 },
+          { width: 15 },
+          { width: 25 },
+          { width: 23 },
+        ];
+
+        // Cố định tiêu đề bảng và bật bộ lọc
+        worksheet.views = [{ state: "frozen", ySplit: 4 }];
+        worksheet.autoFilter = `A4:G${Math.max(4, data.length + 4)}`;
+
+        // Xuất file Excel
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "Danh_sach_phieu_cap_phat.xlsx";
+        link.click();
+
+        URL.revokeObjectURL(url);
+
+        showToast("Xuất Excel thành công.", "success");
+      })
+      .catch((error) => {
+        console.error("Lỗi xuất Excel:", error);
+        showToast(error.message || "Không thể xuất file Excel.", "danger");
+      });
+  });
+
+  // XUẤT WORD DANH SÁCH PHIẾU CẤP PHÁT
+  const btnExportWord = document.getElementById("btnExportWord");
+
+  btnExportWord?.addEventListener("click", function () {
+    const exportUrl = btnExportWord.dataset.url;
+    const formData = filterForm ? new FormData(filterForm) : new FormData();
+    const params = new URLSearchParams(formData);
+
+    btnExportWord.disabled = true;
+
+    fetch(`${exportUrl}?${params.toString()}`, {
+      method: "GET",
+      headers: {
+        "X-Requested-With": "XMLHttpRequest",
+      },
+    })
+      .then((response) =>
+        response.json().then((result) => ({ response, result })),
+      )
+      .then(({ response, result }) => {
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Không thể xuất dữ liệu Word.");
+        }
+
+        const {
+          Document,
+          Packer,
+          Paragraph,
+          TextRun,
+          Table,
+          TableRow,
+          TableCell,
+          WidthType,
+          AlignmentType,
+          BorderStyle,
+          ShadingType,
+        } = docx;
+
+        const statusList = {
+          cho_ban_giao: "Chờ bàn giao",
+          dang_su_dung: "Đang sử dụng",
+          thu_hoi_mot_phan: "Thu hồi một phần",
+          da_thu_hoi: "Đã thu hồi",
+          da_huy: "Đã hủy",
+        };
+
+        const data = result.capPhat.map((item, index) => ({
+          stt: index + 1,
+          maPhieu: `CP${String(item.MaPhieu).padStart(4, "0")}`,
+          nhanVien: item.HoTen || "",
+          ngayCapPhat: item.NgayCapPhat
+            ? new Date(item.NgayCapPhat.replace(" ", "T")).toLocaleString(
+                "vi-VN",
+              )
+            : "Chưa cập nhật",
+          soLuong: Number(item.SoLuongThietBi || 0),
+          nguoiCapPhat: item.TenNguoiCapPhat || "",
+          trangThai: statusList[item.TrangThai] || "Không xác định",
+        }));
+
+        const border = {
+          style: BorderStyle.SINGLE,
+          size: 1,
+          color: "B4C6E7",
+        };
+
+        const borders = {
+          top: border,
+          bottom: border,
+          left: border,
+          right: border,
+        };
+
+        // Header bảng
+        const headers = [
+          "STT",
+          "Mã phiếu",
+          "Nhân viên nhận",
+          "Ngày cấp phát",
+          "Số thiết bị",
+          "Người cấp phát",
+          "Trạng thái",
+        ];
+
+        const headerRow = new TableRow({
+          tableHeader: true,
+          children: headers.map(
+            (text) =>
+              new TableCell({
+                width: { size: 100 / 7, type: WidthType.PERCENTAGE },
+                shading: {
+                  type: ShadingType.CLEAR,
+                  fill: "4472C4",
+                },
+                borders,
+                verticalAlign: "center",
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [
+                      new TextRun({
+                        text,
+                        bold: true,
+                        color: "FFFFFF",
+                        size: 18,
+                      }),
+                    ],
+                  }),
+                ],
+              }),
+          ),
+        });
+
+        // Dữ liệu bảng
+        const rows = data.map((item, index) => {
+          const values = [
+            item.stt.toString(),
+            item.maPhieu,
+            item.nhanVien,
+            item.ngayCapPhat,
+            item.soLuong.toString(),
+            item.nguoiCapPhat,
+            item.trangThai,
+          ];
+
+          return new TableRow({
+            children: values.map((value, colIndex) => {
+              const statusColors = {
+                "Chờ bàn giao": "FFF2CC",
+                "Đang sử dụng": "D9EAD3",
+                "Thu hồi một phần": "FCE4D6",
+                "Đã thu hồi": "DDEBF7",
+                "Đã hủy": "F4CCCC",
+              };
+
+              let fill = index % 2 === 0 ? "FFFFFF" : "F2F6FC";
+
+              if (colIndex === 6) {
+                fill = statusColors[item.trangThai] || "E7E6E6";
+              }
+
+              return new TableCell({
+                borders,
+                shading: {
+                  type: ShadingType.CLEAR,
+                  fill,
+                },
+                verticalAlign: "center",
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [
+                      new TextRun({
+                        text: value,
+                        size: 18,
+                        bold: colIndex === 6,
+                      }),
+                    ],
+                  }),
+                ],
+              });
+            }),
+          });
+        });
+
+        // Tạo tài liệu Word
+        const wordDocument = new Document({
+          creator: "Hệ thống quản lý thiết bị",
+          title: "Danh sách phiếu cấp phát thiết bị",
+          sections: [
+            {
+              properties: {
+                page: {
+                  size: {
+                    orientation: "landscape",
+                  },
+                  margin: {
+                    top: 700,
+                    bottom: 700,
+                    left: 500,
+                    right: 500,
+                  },
+                },
+              },
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  spacing: { after: 200 },
+                  children: [
+                    new TextRun({
+                      text: "DANH SÁCH PHIẾU CẤP PHÁT THIẾT BỊ",
+                      bold: true,
+                      size: 32,
+                      color: "1F4E78",
+                    }),
+                  ],
+                }),
+
+                new Paragraph({
+                  alignment: AlignmentType.RIGHT,
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({
+                      text: `Ngày xuất báo cáo: ${new Date().toLocaleString("vi-VN")}`,
+                      italic: true,
+                      size: 20,
+                      color: "666666",
+                    }),
+                  ],
+                }),
+
+                new Paragraph({
+                  spacing: { after: 250 },
+                  children: [
+                    new TextRun({
+                      text: `Tổng số phiếu: ${data.length}`,
+                      bold: true,
+                      size: 22,
+                      color: "1F4E78",
+                    }),
+                  ],
+                }),
+
+                new Table({
+                  width: {
+                    size: 100,
+                    type: WidthType.PERCENTAGE,
+                  },
+                  rows: [headerRow, ...rows],
+                }),
+              ],
+            },
+          ],
+        });
+
+        // Tạo và tải file Word
+        return Packer.toBlob(wordDocument);
+      })
+      .then((blob) => {
+        if (!blob) return;
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "Danh_sach_phieu_cap_phat.docx";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        showToast("Xuất Word thành công.", "success");
+      })
+      .catch((error) => {
+        console.error("Lỗi xuất Word:", error);
+
+        showToast(error.message || "Không thể xuất file Word.", "danger");
+      })
+      .finally(() => {
+        btnExportWord.disabled = false;
+      });
+  });
 });

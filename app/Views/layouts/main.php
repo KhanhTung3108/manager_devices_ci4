@@ -25,6 +25,8 @@
   <?= $this->include('components/toast') ?>
 
   <?= $this->include('components/scripts') ?>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 
 </body>
 
