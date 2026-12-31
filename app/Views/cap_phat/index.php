@@ -20,7 +20,24 @@
             Danh sách phiếu cấp phát
           </h3>
 
-          <div class="card-tools">
+          <div class="card-tools d-flex gap-2">
+            
+            <button type="button"
+              id="btnExportWord"
+              data-url="<?= base_url('cap-phat/export-excel') ?>"
+              class="btn btn-primary btn-sm">
+              <i class="bi bi-file-earmark-word me-1"></i>
+              Xuất Word
+            </button>
+
+            <button type="button"
+              id="btnExportExcel"
+              data-url="<?= base_url('cap-phat/export-excel') ?>"
+              class="btn btn-success btn-sm">
+              <i class="bi bi-file-earmark-excel me-1"></i>
+              Xuất Excel
+            </button>
+
             <button type="button"
               class="btn btn-primary btn-sm"
               data-bs-toggle="modal"
